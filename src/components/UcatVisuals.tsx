@@ -273,10 +273,37 @@ export const UcatVennVisual: React.FC<{
   const entries = Object.entries(venn.regions);
 
   // Extract region counts by intersection order (1-set, 2-set, 3-set, Neither)
-  const neitherEntry = entries.find(([k]) => /neither|none|outside/i.test(k));
-  const singles = entries.filter(([k]) => !k.includes('∩') && !/neither|none|outside/i.test(k));
-  const pairs = entries.filter(([k]) => (k.match(/∩/g) ?? []).length === 1);
-  const triples = entries.filter(([k]) => (k.match(/∩/g) ?? []).length >= 2);
+  // Supports both `A∩B` / `A∩B∩C` and compact concatenated keys (`AB`, `AC`, `BC`, `ABC`).
+  const isNeitherKey = (k: string) => /^(neither|none|outside)$/i.test(k.trim());
+  const parseRegionParts = (k: string): string[] => {
+    const trimmed = k.trim();
+    if (trimmed.includes('∩')) {
+      return trimmed.split('∩').map((p) => p.trim()).filter(Boolean);
+    }
+    const singleCharKeys = entries
+      .map(([ek]) => ek.trim())
+      .filter((ek) => !isNeitherKey(ek) && !ek.includes('∩') && ek.length === 1);
+    if (
+      trimmed.length >= 2 &&
+      singleCharKeys.length >= 2 &&
+      trimmed.split('').every((ch) => singleCharKeys.includes(ch))
+    ) {
+      return trimmed.split('');
+    }
+    return [trimmed];
+  };
+
+  const neitherEntry = entries.find(([k]) => isNeitherKey(k));
+  const parsedEntries = entries
+    .filter(([k]) => !isNeitherKey(k))
+    .map(([k, v]) => ({ key: k, parts: parseRegionParts(k), value: v }));
+  const singles: [string, number][] = parsedEntries
+    .filter((e) => e.parts.length === 1)
+    .map((e) => [e.parts[0], e.value]);
+  const pairs = parsedEntries.filter((e) => e.parts.length === 2);
+  const triples: [string, number][] = parsedEntries
+    .filter((e) => e.parts.length >= 3)
+    .map((e) => [e.key, e.value]);
 
   const is2Set = venn.sets.length === 2 && singles.length >= 2;
   const is3Set = venn.sets.length === 3 && singles.length >= 3;
@@ -293,11 +320,8 @@ export const UcatVennVisual: React.FC<{
 
   // Helper to match pairwise intersections to set index pairs
   const findPair = (k1: string, k2: string): number | undefined => {
-    const match = pairs.find(([k]) => {
-      const parts = k.split('∩').map((p) => p.trim());
-      return parts.includes(k1) && parts.includes(k2);
-    });
-    return match ? match[1] : undefined;
+    const match = pairs.find((e) => e.parts.includes(k1) && e.parts.includes(k2));
+    return match ? match.value : undefined;
   };
 
   return (
