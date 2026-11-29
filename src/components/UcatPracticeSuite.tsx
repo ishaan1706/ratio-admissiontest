@@ -855,16 +855,22 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
               </div>
             )}
 
-            {/* Instant check in Untimed mode */}
-            {!session.timed && !isChecked && ucatIsAnswered(q, currentAns) && (
-              <button
-                type="button"
-                onClick={() => setChecked((prev) => ({ ...prev, [q.id]: true }))}
-                className="px-3.5 py-1.5 border border-[var(--accent)] text-[var(--accent)] text-xs font-semibold cursor-pointer"
-              >
-                Check Answer &amp; Explanation
-              </button>
-            )}
+            {/* Instant check in Untimed mode (require all statements for yes-no-5) */}
+            {!session.timed &&
+              !isChecked &&
+              (q.format === 'yes-no-5'
+                ? Array.isArray(currentAns) &&
+                  currentAns.length === (q.statements?.length ?? 5) &&
+                  currentAns.every((v) => v !== null)
+                : ucatIsAnswered(q, currentAns)) && (
+                <button
+                  type="button"
+                  onClick={() => setChecked((prev) => ({ ...prev, [q.id]: true }))}
+                  className="px-3.5 py-1.5 border border-[var(--accent)] text-[var(--accent)] text-xs font-semibold cursor-pointer"
+                >
+                  Check Answer &amp; Explanation
+                </button>
+              )}
 
             {isChecked && (
               <div className="p-3.5 border border-[var(--rule)] bg-[var(--bg)] space-y-1.5 text-xs">
