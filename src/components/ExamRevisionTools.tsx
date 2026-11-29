@@ -168,7 +168,17 @@ export const UcatBasicCalculator: React.FC<UcatBasicCalculatorProps> = ({
       } else if (e.key === '/') {
         e.preventDefault();
         pressOp('÷');
-      } else if (e.key === 'Enter' || e.key === '=') {
+      } else if (e.key === '=' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        pressEq();
+      } else if (e.key === 'Enter') {
+        const isInteractiveControl =
+          target &&
+          (target.tagName === 'BUTTON' ||
+            target.tagName === 'A' ||
+            target.getAttribute('role') === 'button' ||
+            target.getAttribute('role') === 'link');
+        if (isInteractiveControl) return;
         e.preventDefault();
         pressEq();
       } else if (e.key === 'Backspace') {
