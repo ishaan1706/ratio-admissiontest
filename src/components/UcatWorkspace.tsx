@@ -4,29 +4,42 @@ import {
   Calculator,
   Eye,
   EyeOff,
-  RotateCcw,
+  Keyboard,
+  Play,
   Shuffle,
 } from 'lucide-react';
 import ucatMocksRaw from '../data/packs/ucat/ucat-mocks.json';
 import ucatDrillsRaw from '../data/packs/ucat/ucat-drills.json';
 import ucatRevisionRaw from '../data/packs/ucat/ucat-revision.json';
+import {
+  describeUcat2026Decile,
+  estimateSjtBand,
+  estimateUcatScaledSubtest,
+  UCAT_2026_DECILES,
+  UCAT_BANK,
+  UCAT_SHORTCUTS,
+  UCAT_SUBTEST_META,
+  UCAT_TRAP_TAXONOMY,
+  UcatChart,
+  UcatSubtest,
+  UcatVenn,
+} from '../data/packs/ucat-practice/ucatExtras';
 import { AdmissionsTest } from '../data/allTests';
 import { GenericAttempt, OfficialResourcesPanel } from './TestWorkspace';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { UcatBasicCalculator } from './ExamRevisionTools';
 import { PearsonVueShell } from './OfficialExamChrome';
-
-interface UcatChart {
-  type: 'table' | 'bar' | 'line';
-  title: string;
-  labels: string[];
-  series: { name: string; values: number[] }[];
-}
-
-interface UcatVenn {
-  sets: string[];
-  regions: Record<string, number>;
-}
+import { UcatChartVisual, UcatVennVisual } from './UcatVisuals';
+import { UcatSkillsTrainers } from './UcatSkillsTrainers';
+import {
+  loadUcatPracticeStore,
+  ucatIsAnswered,
+  ucatMaxMarks,
+  UcatPracticeStore,
+  UcatPracticeSuite,
+  ucatScoreQuestion,
+  UcatUserAnswer,
+} from './UcatPracticeSuite';
 
 interface UcatQuestion {
   id: string;
@@ -55,7 +68,7 @@ interface UcatGroup {
 }
 
 interface UcatSection {
-  code: 'VR' | 'DM' | 'QR' | 'SJT';
+  code: UcatSubtest;
   questionCount: number;
   instructionSeconds: number;
   testSeconds: number;
@@ -98,92 +111,36 @@ const UCAT_MOCKS = (ucatMocksRaw as { mocks: UcatMock[] }).mocks;
 const UCAT_DRILLS = (ucatDrillsRaw as { drills: UcatDrill[] }).drills;
 const UCAT_REV = ucatRevisionRaw as UcatRevisionData;
 
-const SECTION_LABELS: Record<UcatSection['code'], string> = {
+const SECTION_LABELS: Record<UcatSubtest, string> = {
   VR: 'Verbal Reasoning',
   DM: 'Decision Making',
   QR: 'Quantitative Reasoning',
   SJT: 'Situational Judgement',
 };
 
-type UserAnswer =
-  | number
-  | (number | null)[]
-  | { most: number | null; least: number | null }
-  | undefined;
-
-function maxMarksForQuestion(q: UcatQuestion): number {
-  if (typeof q.maxMarks === 'number') return q.maxMarks;
-  return q.format === 'yes-no-5' ? 2 : 1;
-}
-
-function scoreQuestion(q: UcatQuestion, ans: UserAnswer): number {
-  if (ans === undefined) return 0;
-  if (q.format === 'single-choice' || q.format === 'true-false-cant-tell') {
-    return typeof ans === 'number' && ans === q.answer ? 1 : 0;
-  }
-  if (q.format === 'appropriateness' || q.format === 'importance') {
-    if (typeof ans !== 'number' || typeof q.answer !== 'number') return 0;
-    const diff = Math.abs(ans - q.answer);
-    if (diff === 0) return 1;
-    if (diff === 1) return 0.5;
-    return 0;
-  }
-  if (q.format === 'yes-no-5') {
-    if (!Array.isArray(ans) || !Array.isArray(q.answer)) return 0;
-    let right = 0;
-    for (let i = 0; i < q.answer.length; i++) {
-      if (ans[i] === q.answer[i]) right += 1;
-    }
-    if (right === q.answer.length) return 2;
-    if (right === q.answer.length - 1) return 1;
-    return 0;
-  }
-  if (q.format === 'most-least') {
-    if (
-      typeof ans !== 'object' ||
-      Array.isArray(ans) ||
-      !Array.isArray(q.answer) ||
-      ans.most === null ||
-      ans.least === null ||
-      ans.most === ans.least
-    ) {
-      return 0;
-    }
-    let pts = 0;
-    if (ans.most === q.answer[0]) pts += 0.5;
-    if (ans.least === q.answer[1]) pts += 0.5;
-    return pts;
-  }
-  return 0;
-}
-
-function isAnswered(q: UcatQuestion, ans: UserAnswer): boolean {
-  if (ans === undefined) return false;
-  if (q.format === 'yes-no-5') {
-    return Array.isArray(ans) && ans.some((v) => v !== null);
-  }
-  if (q.format === 'most-least') {
-    return (
-      typeof ans === 'object' &&
-      !Array.isArray(ans) &&
-      ans.most !== null &&
-      ans.least !== null &&
-      ans.most !== ans.least
-    );
-  }
-  return typeof ans === 'number';
-}
-
 interface FlatItem {
   group: UcatGroup;
   question: UcatQuestion;
 }
 
+interface SectionResult {
+  code: UcatSubtest;
+  earned: number;
+  maxMarks: number;
+  blanks: number;
+  items: FlatItem[];
+  answers: Record<string, UcatUserAnswer>;
+}
+
 interface ActiveUcatRun {
   title: string;
-  section: UcatSection;
+  sections: UcatSection[];
+  sectionIdx: number;
+  isFullMock: boolean;
+  phase: 'instructions' | 'section' | 'review';
   items: FlatItem[];
   extraTime: boolean;
+  completedResults: SectionResult[];
 }
 
 interface UcatWorkspaceProps {
@@ -199,14 +156,16 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
   attempts,
   onSaveAttempt,
 }) => {
-  const [mode, setMode] = useState<'mocks' | 'drills' | 'flashcards' | 'guides'>('mocks');
+  const [mode, setMode] = useState<'bank' | 'trainers' | 'mocks' | 'flashcards' | 'guides'>('bank');
   const [extraTime25, setExtraTime25] = useState(false);
   const [activeRun, setActiveRun] = useState<ActiveUcatRun | null>(null);
+  const [practiceStore, setPracticeStore] = useState<UcatPracticeStore>(() =>
+    loadUcatPracticeStore()
+  );
 
   const [qIdx, setQIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, UserAnswer>>({});
+  const [answers, setAnswers] = useState<Record<string, UcatUserAnswer>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
-  const [finished, setFinished] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [showCalc, setShowCalc] = useState(false);
 
@@ -217,16 +176,46 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
   const [fcSeed, setFcSeed] = useState(0);
 
   // Guides sub-tab
-  const [guideTab, setGuideTab] = useState<'plans' | 'dm' | 'qr' | 'sjt'>('plans');
+  const [guideTab, setGuideTab] = useState<
+    'plans' | 'strategies' | 'traps' | 'dm' | 'qr' | 'sjt' | 'deciles'
+  >('plans');
   const [planWeeks, setPlanWeeks] = useState<'4' | '6' | '8'>('6');
+  const [strategySub, setStrategySub] = useState<UcatSubtest>('VR');
+
+  const currentSection = activeRun ? activeRun.sections[activeRun.sectionIdx] : null;
 
   useEffect(() => {
-    if (!activeRun || finished) return;
+    if (!activeRun || activeRun.phase === 'review') return;
     const id = window.setInterval(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [activeRun, finished]);
+  }, [activeRun]);
+
+  // Pearson VUE keyboard shortcuts during active UCAT CBT section
+  useEffect(() => {
+    if (!activeRun || activeRun.phase !== 'section' || !currentSection) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey) return;
+      const k = e.key.toLowerCase();
+      const curItem = activeRun.items[qIdx];
+      if (k === 'n') {
+        e.preventDefault();
+        setQIdx((i) => Math.min(activeRun.items.length - 1, i + 1));
+      } else if (k === 'p') {
+        e.preventDefault();
+        setQIdx((i) => Math.max(0, i - 1));
+      } else if (k === 'f' && curItem) {
+        e.preventDefault();
+        setFlagged((f) => ({ ...f, [curItem.question.id]: !f[curItem.question.id] }));
+      } else if (k === 'c' && (currentSection.code === 'QR' || currentSection.code === 'DM')) {
+        e.preventDefault();
+        setShowCalc((c) => !c);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeRun, currentSection, qIdx]);
 
   const fcSections = useMemo(
     () => ['All', ...Array.from(new Set(UCAT_REV.flashcards.map((c) => c.section)))],
@@ -249,39 +238,119 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
     return copy;
   }, [fcFilter, fcSeed]);
 
-  const startSection = (title: string, section: UcatSection) => {
-    const items: FlatItem[] = section.groups.flatMap((group) =>
-      group.questions.map((question) => ({ group, question }))
-    );
-    setActiveRun({ title, section, items, extraTime: extraTime25 });
+  const flattenSection = (section: UcatSection): FlatItem[] =>
+    section.groups.flatMap((group) => group.questions.map((question) => ({ group, question })));
+
+  const startSingleSection = (title: string, section: UcatSection) => {
+    const items = flattenSection(section);
+    setActiveRun({
+      title,
+      sections: [section],
+      sectionIdx: 0,
+      isFullMock: false,
+      phase: 'section',
+      items,
+      extraTime: extraTime25,
+      completedResults: [],
+    });
     setQIdx(0);
     setAnswers({});
     setFlagged({});
-    setFinished(false);
     setShowCalc(false);
     setSecondsLeft(extraTime25 ? section.extraTime25Seconds : section.testSeconds);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const finishRun = () => {
-    if (!activeRun) return;
-    const rawScore = activeRun.items.reduce(
-      (sum, it) => sum + scoreQuestion(it.question, answers[it.question.id]),
+  const startFullMock = (mock: UcatMock) => {
+    const first = mock.sections[0];
+    setActiveRun({
+      title: `${mock.title} (Full 4-Subtest Simulation)`,
+      sections: mock.sections,
+      sectionIdx: 0,
+      isFullMock: true,
+      phase: 'instructions',
+      items: flattenSection(first),
+      extraTime: extraTime25,
+      completedResults: [],
+    });
+    setQIdx(0);
+    setAnswers({});
+    setFlagged({});
+    setShowCalc(false);
+    setSecondsLeft(first.instructionSeconds);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const beginCurrentSection = () => {
+    if (!activeRun || !currentSection) return;
+    setActiveRun({ ...activeRun, phase: 'section' });
+    setSecondsLeft(
+      activeRun.extraTime ? currentSection.extraTime25Seconds : currentSection.testSeconds
+    );
+  };
+
+  const finishCurrentSection = () => {
+    if (!activeRun || !currentSection) return;
+    const earned = activeRun.items.reduce(
+      (sum, it) => sum + ucatScoreQuestion(it.question, answers[it.question.id]),
       0
     );
-    const maxScore = activeRun.items.reduce(
-      (sum, it) => sum + maxMarksForQuestion(it.question),
+    const maxMarks = activeRun.items.reduce(
+      (sum, it) => sum + ucatMaxMarks(it.question),
       0
     );
+    const blanks = activeRun.items.filter(
+      (it) => !ucatIsAnswered(it.question, answers[it.question.id])
+    ).length;
+
+    const secResult: SectionResult = {
+      code: currentSection.code,
+      earned,
+      maxMarks,
+      blanks,
+      items: activeRun.items,
+      answers: { ...answers },
+    };
+
+    const nextCompleted = [...activeRun.completedResults, secResult];
+    const hasNextSection = activeRun.sectionIdx + 1 < activeRun.sections.length;
+
+    if (hasNextSection) {
+      const nextIdx = activeRun.sectionIdx + 1;
+      const nextSec = activeRun.sections[nextIdx];
+      setActiveRun({
+        ...activeRun,
+        sectionIdx: nextIdx,
+        phase: 'instructions',
+        items: flattenSection(nextSec),
+        completedResults: nextCompleted,
+      });
+      setQIdx(0);
+      setAnswers({});
+      setFlagged({});
+      setShowCalc(false);
+      setSecondsLeft(nextSec.instructionSeconds);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    // Final completion — save attempt
+    const totalEarned = nextCompleted.reduce((s, r) => s + r.earned, 0);
+    const totalMax = nextCompleted.reduce((s, r) => s + r.maxMarks, 0);
     onSaveAttempt({
       id: `ucat-${Date.now()}`,
       testId: 'ucat',
       testCode: activeRun.title,
-      correct: Math.round(rawScore * 10) / 10,
-      total: maxScore,
+      correct: Math.round(totalEarned * 10) / 10,
+      total: totalMax,
       createdAt: new Date().toISOString(),
     });
-    setFinished(true);
+    setActiveRun({
+      ...activeRun,
+      phase: 'review',
+      completedResults: nextCompleted,
+    });
+    setShowCalc(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -291,18 +360,64 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
 
   if (subTab === 'progress') {
     const ucatAttempts = attempts.filter((a) => a.testId === 'ucat');
+    const queuedCount = Object.values(practiceStore.items).filter((r) => r.inQueue).length;
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div>
-          <h2 className="font-display text-3xl text-[var(--ink)]">UCAT Progress</h2>
+          <h2 className="font-display text-3xl text-[var(--ink)]">UCAT Progress &amp; Pacing</h2>
           <p className="text-sm text-[var(--text-muted)] mt-1">
-            Raw practice marks by subtest and drill (official 900–2700 scaled scores and SJT Bands
-            come only from calibrated UCAT Consortium tests).
+            Subtest mastery and per-question pacing from the 160-question bank, plus completed mock and drill scores.
           </p>
         </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {(['VR', 'DM', 'QR', 'SJT'] as const).map((sub) => {
+            const qs = UCAT_BANK.questions.filter((q) => q.subtest === sub);
+            const recs = qs.map((q) => practiceStore.items[q.id]).filter(Boolean);
+            const avgAcc =
+              recs.length > 0
+                ? Math.round((recs.reduce((s, r) => s + r.lastRatio, 0) / recs.length) * 100)
+                : null;
+            const avgSec =
+              recs.length > 0
+                ? Math.round(recs.reduce((s, r) => s + r.avgSeconds, 0) / recs.length)
+                : null;
+            const meta = UCAT_SUBTEST_META[sub];
+            const overPace = avgSec !== null && avgSec > meta.targetSeconds;
+            return (
+              <div key={sub} className="border border-[var(--rule)] bg-[var(--surface)] p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono-tabular">
+                  <span className="text-[var(--accent)] font-semibold">{sub}</span>
+                  <span className="text-[var(--text-muted)]">
+                    {recs.length}/{qs.length} seen
+                  </span>
+                </div>
+                <div className="text-sm font-medium text-[var(--ink)]">{meta.label}</div>
+                <div className="text-xs font-mono-tabular flex justify-between">
+                  <span className="text-[var(--text-muted)]">
+                    Accuracy: <strong className="text-[var(--ink)]">{avgAcc !== null ? `${avgAcc}%` : '—'}</strong>
+                  </span>
+                  <span className={overPace ? 'text-[var(--gold)]' : 'text-[var(--text-muted)]'}>
+                    {avgSec !== null ? `${avgSec}s` : '—'} / {meta.targetSeconds}s
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular border border-[var(--rule)] bg-[var(--surface)] px-4 py-3">
+          <span className="text-[var(--text-muted)]">
+            Daily 5 sessions completed: <strong className="text-[var(--ink)]">{practiceStore.completedDays.length}</strong>
+          </span>
+          <span className="text-[var(--text-muted)]">
+            Mistake Queue items pending: <strong className="text-[var(--gold)]">{queuedCount}</strong>
+          </span>
+        </div>
+
         {ucatAttempts.length === 0 ? (
           <div className="border border-[var(--rule)] p-6 text-sm text-[var(--text-muted)]">
-            No UCAT sections or drills completed yet.
+            No UCAT sections, mocks, or bank sets completed yet.
           </div>
         ) : (
           <div className="border-t border-[var(--rule)] divide-y divide-[var(--rule)]">
@@ -325,151 +440,271 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
     );
   }
 
-  /* ── Active UCAT Section / Drill Runner ────────────────────────────────── */
-  if (activeRun) {
-    const { items, section } = activeRun;
-
-    if (finished) {
-      const earned = items.reduce(
-        (sum, it) => sum + scoreQuestion(it.question, answers[it.question.id]),
-        0
+  /* ── Active UCAT Section / Full-Mock Runner ─────────────────────────────── */
+  if (activeRun && currentSection) {
+    /* 1. Timed Official Instruction Screen (Full Mock Mode) */
+    if (activeRun.phase === 'instructions') {
+      const mins = Math.round(
+        (activeRun.extraTime ? currentSection.extraTime25Seconds : currentSection.testSeconds) / 60
       );
-      const maxMarks = items.reduce((sum, it) => sum + maxMarksForQuestion(it.question), 0);
-      const blanks = items.filter((it) => !isAnswered(it.question, answers[it.question.id])).length;
-
       return (
-        <div className="space-y-8">
-          <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
-                {activeRun.title} · Review
+        <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A] font-sans">
+          <header className="bg-[#005A9C] text-white px-6 h-12 flex items-center justify-between text-sm">
+            <span className="font-semibold">
+              UCAT — Pearson VUE · Subtest {activeRun.sectionIdx + 1} of {activeRun.sections.length}
+            </span>
+            <span className="font-mono-tabular font-bold">
+              Instruction Time: {Math.floor(secondsLeft / 60)}:
+              {String(secondsLeft % 60).padStart(2, '0')}
+            </span>
+          </header>
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="max-w-xl w-full border border-[#CBD5E1] rounded p-8 space-y-5 bg-[#F8FAFC]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#005A9C]">
+                Section Instructions · {SECTION_LABELS[currentSection.code]}
               </div>
-              <div className="font-display text-4xl text-[var(--ink)] mt-1">
-                {Math.round(earned * 10) / 10} / {maxMarks} raw marks
+              <h3 className="text-2xl font-bold text-[#111827]">
+                {SECTION_LABELS[currentSection.code]} ({currentSection.questionCount} questions · {mins}{' '}
+                minutes{activeRun.extraTime ? ' +25% SEN' : ''})
+              </h3>
+              <ul className="text-sm text-[#334155] space-y-2 list-disc pl-5 leading-relaxed">
+                <li>There is no negative marking — never leave a question blank.</li>
+                <li>
+                  Use keyboard shortcuts for speed: <strong>Alt+N</strong> (Next),{' '}
+                  <strong>Alt+P</strong> (Previous), <strong>Alt+F</strong> (Flag for Review)
+                  {(currentSection.code === 'QR' || currentSection.code === 'DM') && (
+                    <>
+                      , and <strong>Alt+C</strong> (On-screen Calculator).
+                    </>
+                  )}
+                </li>
+                <li>
+                  Target pace:{' '}
+                  <strong>
+                    {Math.round(
+                      UCAT_SUBTEST_META[currentSection.code].targetSeconds *
+                        (activeRun.extraTime ? 1.25 : 1)
+                    )}
+                    s per question
+                  </strong>
+                  . If stuck, guess, flag, and move on.
+                </li>
+              </ul>
+              <div className="flex items-center justify-between pt-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveRun(null)}
+                  className="px-4 py-2 border border-[#CBD5E1] bg-white text-xs text-[#334155] rounded cursor-pointer"
+                >
+                  Exit Simulation
+                </button>
+                <button
+                  type="button"
+                  onClick={beginCurrentSection}
+                  className="px-5 py-2.5 bg-[#005A9C] text-white text-xs font-bold rounded inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  Begin {SECTION_LABELS[currentSection.code]} <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <p className="text-xs text-[var(--text-muted)] mt-1">
-                {items.length} questions · {blanks} unanswered.{' '}
-                {section.code === 'SJT'
-                  ? 'Ratio SJT partial credit (1 exact, 0.5 adjacent / per role) is a practice approximation, not an official Band.'
-                  : 'Raw practice score only (DM 5-statement items carry 2 marks). Do not treat raw marks as official 900–2700 scaled scores.'}
-              </p>
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => startSection(activeRun.title, section)}
-                className="px-4 py-2 border border-[var(--rule)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Retake
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveRun(null)}
-                className="px-4 py-2 bg-[var(--ink)] text-[var(--bg)] text-xs font-semibold cursor-pointer"
-              >
-                Back to UCAT Hub
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {items.map(({ question: q }, idx) => {
-              const pts = scoreQuestion(q, answers[q.id]);
-              const maxP = maxMarksForQuestion(q);
-              const ansLabel =
-                q.format === 'yes-no-5' && Array.isArray(q.answer)
-                  ? q.answer.map((v, i) => `S${i + 1}: ${v === 0 ? 'Yes' : 'No'}`).join(' · ')
-                  : q.format === 'most-least' && Array.isArray(q.answer)
-                  ? `Most: ${q.options[q.answer[0]]} | Least: ${q.options[q.answer[1]]}`
-                  : typeof q.answer === 'number'
-                  ? q.options[q.answer]
-                  : '';
-              return (
-                <div key={q.id} className="border border-[var(--rule)] p-5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular">
-                    <span className="text-[var(--text-muted)]">
-                      Q{idx + 1} · {q.format}
-                    </span>
-                    <span
-                      className={
-                        pts === maxP
-                          ? 'text-[var(--accent)]'
-                          : pts > 0
-                          ? 'text-[var(--gold)]'
-                          : 'text-[var(--danger)]'
-                      }
-                    >
-                      {pts} / {maxP} marks
-                    </span>
-                  </div>
-                  <div className="text-sm text-[var(--ink)] font-medium">{q.stem}</div>
-                  <div className="text-xs text-[var(--accent)]">Key: {ansLabel}</div>
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    {q.explanation}
-                  </p>
-                </div>
-              );
-            })}
           </div>
         </div>
       );
     }
 
-    const { group, question: q } = items[qIdx];
-    const currentAns = answers[q.id];
+    /* 2. Post-Run Review Screen */
+    if (activeRun.phase === 'review') {
+      const totalEarned = activeRun.completedResults.reduce((s, r) => s + r.earned, 0);
+      const totalMax = activeRun.completedResults.reduce((s, r) => s + r.maxMarks, 0);
+      const totalBlanks = activeRun.completedResults.reduce((s, r) => s + r.blanks, 0);
 
+      const vrRes = activeRun.completedResults.find((r) => r.code === 'VR');
+      const dmRes = activeRun.completedResults.find((r) => r.code === 'DM');
+      const qrRes = activeRun.completedResults.find((r) => r.code === 'QR');
+      const sjtRes = activeRun.completedResults.find((r) => r.code === 'SJT');
+
+      const estTotal =
+        vrRes && dmRes && qrRes
+          ? estimateUcatScaledSubtest(vrRes.earned, vrRes.maxMarks) +
+            estimateUcatScaledSubtest(dmRes.earned, dmRes.maxMarks) +
+            estimateUcatScaledSubtest(qrRes.earned, qrRes.maxMarks)
+          : null;
+
+      return (
+        <div className="space-y-8">
+          <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
+                  {activeRun.title} · Review
+                </div>
+                <div className="font-display text-4xl text-[var(--ink)] mt-1">
+                  {Math.round(totalEarned * 10) / 10} / {totalMax} raw marks
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-1">
+                  {totalBlanks} unanswered. Raw practice scores and estimated scaled bands are
+                  practice approximations — official 900–2700 scores come only from UCAT Consortium tests.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveRun(null)}
+                  className="px-4 py-2 bg-[var(--ink)] text-[var(--bg)] text-xs font-semibold cursor-pointer"
+                >
+                  Back to UCAT Hub
+                </button>
+              </div>
+            </div>
+
+            {estTotal !== null && (
+              <div className="grid sm:grid-cols-5 gap-3 pt-3 border-t border-[var(--rule)] text-xs font-mono-tabular">
+                <div className="p-3 border border-[var(--rule)] bg-[var(--bg)]">
+                  <div className="text-[var(--text-muted)]">Est. Total (900–2700)</div>
+                  <div className="text-lg font-bold text-[var(--accent)] mt-0.5">{estTotal}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    {describeUcat2026Decile(estTotal)}
+                  </div>
+                </div>
+                {([vrRes, dmRes, qrRes] as SectionResult[]).map((r) => (
+                  <div key={r.code} className="p-3 border border-[var(--rule)] bg-[var(--bg)]">
+                    <div className="text-[var(--text-muted)]">{r.code} Est.</div>
+                    <div className="text-lg font-bold text-[var(--ink)] mt-0.5">
+                      {estimateUcatScaledSubtest(r.earned, r.maxMarks)}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      {Math.round(r.earned * 10) / 10}/{r.maxMarks} raw
+                    </div>
+                  </div>
+                ))}
+                {sjtRes && (
+                  <div className="p-3 border border-[var(--rule)] bg-[var(--bg)]">
+                    <div className="text-[var(--text-muted)]">SJT Est.</div>
+                    <div className="text-lg font-bold text-[var(--ink)] mt-0.5">
+                      {estimateSjtBand(sjtRes.earned / Math.max(1, sjtRes.maxMarks))}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      {Math.round(sjtRes.earned * 10) / 10}/{sjtRes.maxMarks} raw
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {activeRun.completedResults.map((secRes) => (
+            <div key={secRes.code} className="space-y-3">
+              <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
+                {SECTION_LABELS[secRes.code]} · {Math.round(secRes.earned * 10) / 10} /{' '}
+                {secRes.maxMarks} marks
+              </div>
+              {secRes.items.map(({ question: q }, idx) => {
+                const pts = ucatScoreQuestion(q, secRes.answers[q.id]);
+                const maxP = ucatMaxMarks(q);
+                const ansLabel =
+                  q.format === 'yes-no-5' && Array.isArray(q.answer)
+                    ? q.answer.map((v, i) => `S${i + 1}: ${v === 0 ? 'Yes' : 'No'}`).join(' · ')
+                    : q.format === 'most-least' && Array.isArray(q.answer)
+                    ? `Most: ${q.options[q.answer[0]]} | Least: ${q.options[q.answer[1]]}`
+                    : typeof q.answer === 'number'
+                    ? q.options[q.answer]
+                    : '';
+                return (
+                  <div key={q.id} className="border border-[var(--rule)] p-5 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular">
+                      <span className="text-[var(--text-muted)]">
+                        Q{idx + 1} · {q.format}
+                      </span>
+                      <span
+                        className={
+                          pts === maxP
+                            ? 'text-[var(--accent)]'
+                            : pts > 0
+                            ? 'text-[var(--gold)]'
+                            : 'text-[var(--danger)]'
+                        }
+                      >
+                        {pts} / {maxP} marks
+                      </span>
+                    </div>
+                    <div className="text-sm text-[var(--ink)] font-medium">{q.stem}</div>
+                    <div className="text-xs text-[var(--accent)]">Key: {ansLabel}</div>
+                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                      {q.explanation}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    /* 3. Active Pearson VUE CBT Question Screen */
+    const { group, question: q } = activeRun.items[qIdx];
+    const currentAns = answers[q.id];
     const hasStimulus = Boolean(group.stimulus || group.chart || group.venn);
 
     return (
       <PearsonVueShell
         examLabel="UCAT — Pearson VUE"
-        sectionLabel={`${activeRun.title}${activeRun.extraTime ? ' (+25% SEN)' : ''}`}
+        sectionLabel={`${SECTION_LABELS[currentSection.code]}${
+          activeRun.extraTime ? ' (+25% SEN)' : ''
+        }`}
         brand="pearson"
         questionIndex={qIdx}
-        totalQuestions={items.length}
+        totalQuestions={activeRun.items.length}
         secondsLeft={secondsLeft}
         isFlagged={!!flagged[q.id]}
         onToggleFlag={() => setFlagged((f) => ({ ...f, [q.id]: !f[q.id] }))}
-        navItems={items.map((it, i) => ({
+        navItems={activeRun.items.map((it, i) => ({
           index: i,
-          answered: isAnswered(it.question, answers[it.question.id]),
+          answered: ucatIsAnswered(it.question, answers[it.question.id]),
           flagged: !!flagged[it.question.id],
         }))}
         onJump={(i) => setQIdx(i)}
         onPrev={() => setQIdx((i) => Math.max(0, i - 1))}
-        onNext={() => setQIdx((i) => Math.min(items.length - 1, i + 1))}
-        onFinish={finishRun}
+        onNext={() => setQIdx((i) => Math.min(activeRun.items.length - 1, i + 1))}
+        onFinish={finishCurrentSection}
         onExit={() => setActiveRun(null)}
-        finishLabel="End Review"
+        finishLabel={
+          activeRun.sectionIdx + 1 < activeRun.sections.length
+            ? `Next Subtest (${activeRun.sections[activeRun.sectionIdx + 1].code})`
+            : 'End Review'
+        }
         toolbarExtra={
-          (section.code === 'QR' || section.code === 'DM') ? (
-            <button
-              type="button"
-              onClick={() => setShowCalc((c) => !c)}
-              className={`px-2.5 py-1 rounded border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-                showCalc
-                  ? 'bg-[#005A9C] border-[#005A9C] text-white'
-                  : 'bg-white border-[#B6C5D3] text-[#1F2937] hover:bg-[#F3F7FA]'
-              }`}
-            >
-              <Calculator className="w-3.5 h-3.5" /> Calculator
-            </button>
-          ) : (
-            <span className="text-[11px] font-medium text-[#334155]">
-              Pearson VUE Delivery · {SECTION_LABELS[section.code]}
+          <div className="flex flex-wrap items-center gap-2">
+            {(currentSection.code === 'QR' || currentSection.code === 'DM') && (
+              <button
+                type="button"
+                onClick={() => setShowCalc((c) => !c)}
+                className={`px-2.5 py-1 rounded border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
+                  showCalc
+                    ? 'bg-[#005A9C] border-[#005A9C] text-white'
+                    : 'bg-white border-[#B6C5D3] text-[#1F2937] hover:bg-[#F3F7FA]'
+                }`}
+              >
+                <Calculator className="w-3.5 h-3.5" /> Calculator (Alt+C)
+              </button>
+            )}
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-mono-tabular text-[#475569]">
+              <Keyboard className="w-3 h-3" /> Alt+N Next · Alt+P Prev · Alt+F Flag
             </span>
-          )
+          </div>
         }
       >
         {showCalc && (
           <div className="fixed top-24 right-6 z-60 shadow-2xl rounded-xl overflow-hidden">
-            <UcatBasicCalculator />
+            <UcatBasicCalculator keyboardEnabled={true} />
           </div>
         )}
 
         <div
           className={`h-full grid ${
-            hasStimulus ? 'lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#C8D1DC]' : 'max-w-3xl mx-auto'
+            hasStimulus
+              ? 'lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#C8D1DC]'
+              : 'max-w-3xl mx-auto'
           }`}
         >
           {hasStimulus && (
@@ -484,45 +719,8 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
                   {group.stimulus}
                 </p>
               )}
-              {group.chart && (
-                <div className="overflow-x-auto space-y-2 border border-[#CBD5E1] rounded p-3 bg-[#F8FAFC]">
-                  <div className="text-xs font-bold text-[#111827]">{group.chart.title}</div>
-                  <table className="w-full text-xs font-mono-tabular text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-[#CBD5E1] text-[#334155]">
-                        <th className="py-1.5 pr-4">Metric</th>
-                        {group.chart.labels.map((lbl) => (
-                          <th key={lbl} className="py-1.5 pr-4">{lbl}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-[#111827]">
-                      {group.chart.series.map((s) => (
-                        <tr key={s.name}>
-                          <td className="py-1.5 pr-4 font-medium text-[#475569]">{s.name}</td>
-                          {s.values.map((v, i) => (
-                            <td key={i} className="py-1.5 pr-4">{v}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {group.venn && (
-                <div className="text-xs font-mono-tabular space-y-2 border border-[#CBD5E1] rounded p-3 bg-[#F8FAFC]">
-                  <div className="text-[#334155] font-semibold">
-                    Venn exclusive regions ({group.venn.sets.join(', ')}):
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {Object.entries(group.venn.regions).map(([k, v]) => (
-                      <span key={k} className="px-2 py-1 border border-[#CBD5E1] bg-white text-[#111827] rounded">
-                        {k}: {v}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {group.chart && <UcatChartVisual chart={group.chart} theme="light" />}
+              {group.venn && <UcatVennVisual venn={group.venn} theme="light" />}
             </div>
           )}
 
@@ -671,7 +869,7 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
     );
   }
 
-  /* ── UCAT Hub (2 Full Mocks · 12 Drills · 60 Flashcards · Plans & Guides) ─ */
+  /* ── UCAT Studio Hub ────────────────────────────────────────────────────── */
   const currentCard = filteredCards[fcIdx % Math.max(1, filteredCards.length)];
 
   return (
@@ -679,19 +877,20 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] pb-4">
         <div>
           <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
-            UCAT UK · 2 FULL MOCKS (368 QS) · 12 DRILLS (48 QS) · 60 FLASHCARDS
+            UCAT UK · 160-Q BANK · SKILLS TRAINERS · 2 FULL MOCKS (368 QS) · 12 DRILLS
           </div>
           <h2 className="font-display text-3xl sm:text-4xl text-[var(--ink)] mt-0.5">
             {test.name}
           </h2>
         </div>
-        <div className="flex flex-wrap items-center gap-1 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {(
             [
-              ['mocks', '2 Full Mocks'],
-              ['drills', '12 Drills'],
+              ['bank', 'Practice Bank (160)'],
+              ['trainers', 'Skills Trainers'],
+              ['mocks', '2 Full Mocks & Drills'],
               ['flashcards', '60 Flashcards'],
-              ['guides', 'Plans & Cheat Sheets'],
+              ['guides', 'Strategies & Guides'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -710,97 +909,127 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
         </div>
       </div>
 
-      {mode === 'mocks' && (
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-[var(--text-muted)]">
-              Two full-length 2026-format UCAT mocks (VR, DM, QR, SJT — no Abstract Reasoning).
-              On-screen basic calculator available inside QR and DM.
-            </p>
-            <label className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={extraTime25}
-                onChange={(e) => setExtraTime25(e.target.checked)}
-                className="accent-[var(--accent)]"
-              />
-              UCAT SEN (+25% extra time)
-            </label>
-          </div>
-
-          {UCAT_MOCKS.map((mock) => (
-            <div
-              key={mock.id}
-              className="border border-[var(--rule)] bg-[var(--surface)] p-5 space-y-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-2xl text-[var(--ink)]">{mock.title}</h3>
-                <span className="text-xs font-mono-tabular text-[var(--text-muted)]">
-                  4 subtests · 184 questions
-                </span>
-              </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {mock.sections.map((sec) => {
-                  const mins = Math.round(
-                    (extraTime25 ? sec.extraTime25Seconds : sec.testSeconds) / 60
-                  );
-                  return (
-                    <button
-                      key={sec.code}
-                      type="button"
-                      onClick={() =>
-                        startSection(`${mock.title} · ${SECTION_LABELS[sec.code]}`, sec)
-                      }
-                      className="p-4 border border-[var(--rule)] hover:border-[var(--accent)] bg-[var(--bg)] text-left transition-colors cursor-pointer group flex flex-col justify-between gap-3"
-                    >
-                      <div>
-                        <div className="text-xs font-mono-tabular text-[var(--accent)]">
-                          {sec.code} · {mins} min
-                        </div>
-                        <div className="text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] mt-1">
-                          {SECTION_LABELS[sec.code]}
-                        </div>
-                        <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                          {sec.questionCount} questions
-                        </div>
-                      </div>
-                      <div className="text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1">
-                        Start subtest <ArrowRight className="w-3.5 h-3.5" />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+      {/* Shared +25% SEN toggle for Practice Bank & Mocks */}
+      {(mode === 'bank' || mode === 'mocks') && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-[var(--text-muted)]">
+            2025/2026 UCAT format: VR (44 Qs, 22m) · DM (35 Qs, 37m) · QR (36 Qs, 26m) · SJT (69 Qs, 26m).
+          </span>
+          <label className="inline-flex items-center gap-2 text-[var(--text-muted)] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={extraTime25}
+              onChange={(e) => setExtraTime25(e.target.checked)}
+              className="accent-[var(--accent)]"
+            />
+            UCAT SEN (+25% extra time)
+          </label>
         </div>
       )}
 
-      {mode === 'drills' && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {UCAT_DRILLS.map((drill) => (
-            <button
-              key={drill.id}
-              type="button"
-              onClick={() =>
-                startSection(`UCAT Drill · ${drill.section.code}: ${drill.title}`, drill.section)
-              }
-              className="p-4 border border-[var(--rule)] hover:border-[var(--accent)] bg-[var(--surface)] text-left transition-colors cursor-pointer group flex flex-col justify-between gap-3"
-            >
-              <div>
-                <div className="text-[11px] font-mono-tabular text-[var(--accent)]">
-                  {drill.section.code} · {drill.section.questionCount} Qs ·{' '}
-                  {Math.round(drill.section.testSeconds / 60)} min
+      {mode === 'bank' && (
+        <UcatPracticeSuite
+          extraTime25={extraTime25}
+          onSaveAttempt={onSaveAttempt}
+          onStoreChange={setPracticeStore}
+        />
+      )}
+
+      {mode === 'trainers' && <UcatSkillsTrainers />}
+
+      {mode === 'mocks' && (
+        <div className="space-y-8">
+          <div className="space-y-5">
+            {UCAT_MOCKS.map((mock) => (
+              <div
+                key={mock.id}
+                className="border border-[var(--rule)] bg-[var(--surface)] p-5 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-2xl text-[var(--ink)]">{mock.title}</h3>
+                    <span className="text-xs font-mono-tabular text-[var(--text-muted)]">
+                      4 subtests · 184 questions · Pearson VUE CBT with Alt+N/P/F/C shortcuts &amp; numpad calculator
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => startFullMock(mock)}
+                    className="px-4 py-2 bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" /> Sit Full 4-Subtest Mock
+                  </button>
                 </div>
-                <div className="text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] mt-1">
-                  {drill.title}
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {mock.sections.map((sec) => {
+                    const mins = Math.round(
+                      (extraTime25 ? sec.extraTime25Seconds : sec.testSeconds) / 60
+                    );
+                    return (
+                      <button
+                        key={sec.code}
+                        type="button"
+                        onClick={() =>
+                          startSingleSection(`${mock.title} · ${SECTION_LABELS[sec.code]}`, sec)
+                        }
+                        className="p-4 border border-[var(--rule)] hover:border-[var(--accent)] bg-[var(--bg)] text-left transition-colors cursor-pointer group flex flex-col justify-between gap-3"
+                      >
+                        <div>
+                          <div className="text-xs font-mono-tabular text-[var(--accent)]">
+                            {sec.code} · {mins} min
+                          </div>
+                          <div className="text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] mt-1">
+                            {SECTION_LABELS[sec.code]}
+                          </div>
+                          <div className="text-xs text-[var(--text-muted)] mt-0.5">
+                            {sec.questionCount} questions
+                          </div>
+                        </div>
+                        <div className="text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1">
+                          Start subtest <ArrowRight className="w-3.5 h-3.5" />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              <div className="text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1">
-                Start drill <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </button>
-          ))}
+            ))}
+          </div>
+
+          {/* Compact Targeted Subtest Drills (12 drills, 48 Qs) */}
+          <div className="space-y-3">
+            <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--text-muted)]">
+              12 Targeted Pearson VUE Mini-Drills (48 Questions)
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {UCAT_DRILLS.map((drill) => (
+                <button
+                  key={drill.id}
+                  type="button"
+                  onClick={() =>
+                    startSingleSection(
+                      `UCAT Drill · ${drill.section.code}: ${drill.title}`,
+                      drill.section
+                    )
+                  }
+                  className="p-4 border border-[var(--rule)] hover:border-[var(--accent)] bg-[var(--surface)] text-left transition-colors cursor-pointer group flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="text-[11px] font-mono-tabular text-[var(--accent)]">
+                      {drill.section.code} · {drill.section.questionCount} Qs ·{' '}
+                      {Math.round(drill.section.testSeconds / 60)} min
+                    </div>
+                    <div className="text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] mt-1">
+                      {drill.title}
+                    </div>
+                  </div>
+                  <div className="text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1">
+                    Start mini-drill <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -896,10 +1125,13 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {(
               [
-                ['plans', '4 / 6 / 8-Week Study Plans'],
-                ['dm', 'DM Logic Cheat Sheet'],
-                ['qr', 'QR Maths Cheat Sheet'],
-                ['sjt', 'SJT Ethical Framework'],
+                ['plans', '4 / 6 / 8-Week Plans'],
+                ['strategies', 'Subtest Playbooks'],
+                ['traps', 'Trap Taxonomy & Shortcuts'],
+                ['dm', 'DM Logic Sheet'],
+                ['qr', 'QR Maths Sheet'],
+                ['sjt', 'SJT Ethics'],
+                ['deciles', '2026 Deciles'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -948,8 +1180,120 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
                 ))}
               </div>
             </div>
+          ) : guideTab === 'strategies' ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2 text-xs">
+                {(['VR', 'DM', 'QR', 'SJT'] as const).map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => setStrategySub(sub)}
+                    className={`px-3 py-1.5 border cursor-pointer ${
+                      strategySub === sub
+                        ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)] font-semibold'
+                        : 'border-[var(--rule)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {sub} · {SECTION_LABELS[sub]}
+                  </button>
+                ))}
+              </div>
+              <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-8">
+                <MarkdownRenderer content={UCAT_REV.strategies[strategySub] ?? ''} />
+              </div>
+            </div>
+          ) : guideTab === 'traps' ? (
+            <div className="space-y-6">
+              <div className="border border-[var(--rule)] bg-[var(--surface)] p-5 space-y-3">
+                <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
+                  Pearson VUE Keyboard Shortcuts (High-Scorer Standard)
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                  {UCAT_SHORTCUTS.map((sc) => (
+                    <div
+                      key={sc.key}
+                      className="flex items-start justify-between gap-3 py-2 border-b border-[var(--rule)]"
+                    >
+                      <span className="font-mono-tabular font-semibold text-[var(--ink)] shrink-0">
+                        {sc.key}
+                      </span>
+                      <span className="text-[var(--text-muted)] text-right">{sc.action}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
+                  12 High-Frequency UCAT Candidate Traps
+                </div>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {UCAT_TRAP_TAXONOMY.map((trap) => (
+                    <div
+                      key={trap.id}
+                      className="border border-[var(--rule)] bg-[var(--surface)] p-4 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between text-xs font-mono-tabular">
+                        <span className="text-[var(--accent)] font-semibold">{trap.subtest}</span>
+                        <span className="text-[var(--ink)] font-medium">{trap.name}</span>
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                        {trap.pattern}
+                      </p>
+                      <p className="text-xs text-[var(--ink)] pt-1 border-t border-[var(--rule)]">
+                        <strong>Counter-move:</strong> {trap.counterMove}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : guideTab === 'deciles' ? (
+            <div className="border border-[var(--rule)] bg-[var(--surface)] p-5 space-y-4">
+              <div>
+                <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
+                  Official 2026 UK UCAT Cohort Deciles (42,359 Tests · 900–2700 Scale)
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-1">
+                  2026 mean cognitive total: 1918 (VR 602, DM 640, QR 675). SJT distribution: Band 1 = 15%, Band 2 = 40%, Band 3 = 34%, Band 4 = 11%.
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs font-mono-tabular text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--rule)] text-[var(--text-muted)]">
+                      <th className="py-2 pr-4">Decile</th>
+                      <th className="py-2 pr-4">Total (900–2700)</th>
+                      <th className="py-2 pr-4">VR</th>
+                      <th className="py-2 pr-4">DM</th>
+                      <th className="py-2 pr-4">QR</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--rule)] text-[var(--ink)]">
+                    {UCAT_2026_DECILES.map((row) => (
+                      <tr key={row.decile}>
+                        <td className="py-2 pr-4 text-[var(--accent)] font-semibold">
+                          {row.decile}
+                          {row.decile === 1
+                            ? 'st'
+                            : row.decile === 2
+                            ? 'nd'
+                            : row.decile === 3
+                            ? 'rd'
+                            : 'th'}
+                        </td>
+                        <td className="py-2 pr-4 font-semibold">{row.total}</td>
+                        <td className="py-2 pr-4">{row.VR}</td>
+                        <td className="py-2 pr-4">{row.DM}</td>
+                        <td className="py-2 pr-4">{row.QR}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           ) : (
-            <div className="rounded-2xl border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-8">
+            <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-8">
               <MarkdownRenderer
                 content={
                   guideTab === 'dm'

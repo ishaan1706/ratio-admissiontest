@@ -2,20 +2,36 @@ import React, { useEffect, useState } from 'react';
 import { Calculator, Check, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { TestId } from '../data/allTests';
 
-/* ── Shared compact On-Screen UCAT Basic Calculator ───────────────────────── */
-export const UcatBasicCalculator: React.FC = () => {
+/* ── Shared compact On-Screen UCAT Basic Calculator (Pearson VUE TI-108 style) ─ */
+export interface UcatBasicCalculatorProps {
+  keyboardEnabled?: boolean;
+  onResultChange?: (value: string) => void;
+}
+
+export const UcatBasicCalculator: React.FC<UcatBasicCalculatorProps> = ({
+  keyboardEnabled = true,
+  onResultChange,
+}) => {
   const [display, setDisplay] = useState('0');
   const [acc, setAcc] = useState<number | null>(null);
   const [op, setOp] = useState<string | null>(null);
   const [fresh, setFresh] = useState(true);
+  const [memory, setMemory] = useState<number>(0);
+  const [mrcPressed, setMrcPressed] = useState(false);
+
+  const updateDisplay = (next: string) => {
+    setDisplay(next);
+    onResultChange?.(next);
+  };
 
   const pressDigit = (d: string) => {
+    setMrcPressed(false);
     if (fresh) {
-      setDisplay(d === '.' ? '0.' : d);
+      updateDisplay(d === '.' ? '0.' : d);
       setFresh(false);
     } else {
       if (d === '.' && display.includes('.')) return;
-      setDisplay(display === '0' && d !== '.' ? d : display + d);
+      updateDisplay(display === '0' && d !== '.' ? d : display + d);
     }
   };
 
@@ -28,59 +44,91 @@ export const UcatBasicCalculator: React.FC = () => {
   };
 
   const pressOp = (nextOp: string) => {
+    setMrcPressed(false);
     const val = parseFloat(display);
     if (acc === null) {
       setAcc(val);
     } else if (op && !fresh) {
       const res = compute(acc, val, op);
       setAcc(res);
-      setDisplay(String(Number(res.toPrecision(10))));
+      updateDisplay(String(Number(res.toPrecision(10))));
     }
     setOp(nextOp);
     setFresh(true);
   };
 
   const pressEq = () => {
+    setMrcPressed(false);
     if (acc === null || !op) return;
     const res = compute(acc, parseFloat(display), op);
-    setDisplay(String(Number(res.toPrecision(10))));
+    updateDisplay(String(Number(res.toPrecision(10))));
     setAcc(null);
     setOp(null);
     setFresh(true);
   };
 
   const pressClear = () => {
-    setDisplay('0');
+    setMrcPressed(false);
+    updateDisplay('0');
     setAcc(null);
     setOp(null);
     setFresh(true);
   };
 
+  const pressBackspace = () => {
+    setMrcPressed(false);
+    if (fresh) return;
+    if (display.length <= 1 || (display.length === 2 && display.startsWith('-'))) {
+      updateDisplay('0');
+      setFresh(true);
+    } else {
+      updateDisplay(display.slice(0, -1));
+    }
+  };
+
   const pressSqrt = () => {
+    setMrcPressed(false);
     const val = parseFloat(display);
     if (val < 0) return;
-    setDisplay(String(Number(Math.sqrt(val).toPrecision(10))));
+    updateDisplay(String(Number(Math.sqrt(val).toPrecision(10))));
     setFresh(true);
   };
 
-  const buttons = [
-    ['C', '√', '÷', '×'],
-    ['7', '8', '9', '-'],
-    ['4', '5', '6', '+'],
-    ['1', '2', '3', '='],
-    ['0', '.', '±', '%'],
-  ];
-
   const handleBtn = (b: string) => {
-    if (b === 'C') return pressClear();
+    if (b === 'ON/C') return pressClear();
     if (b === '√') return pressSqrt();
     if (b === '=') return pressEq();
+    if (b === 'M+') {
+      setMrcPressed(false);
+      setMemory((m) => Number((m + (parseFloat(display) || 0)).toPrecision(10)));
+      setFresh(true);
+      return;
+    }
+    if (b === 'M-') {
+      setMrcPressed(false);
+      setMemory((m) => Number((m - (parseFloat(display) || 0)).toPrecision(10)));
+      setFresh(true);
+      return;
+    }
+    if (b === 'MRC') {
+      if (mrcPressed) {
+        setMemory(0);
+        setMrcPressed(false);
+      } else {
+        updateDisplay(String(Number(memory.toPrecision(10))));
+        setFresh(true);
+        setMrcPressed(true);
+      }
+      return;
+    }
     if (b === '±') {
-      setDisplay(String(-parseFloat(display)));
+      setMrcPressed(false);
+      updateDisplay(String(-parseFloat(display)));
       return;
     }
     if (b === '%') {
-      setDisplay(String(parseFloat(display) / 100));
+      setMrcPressed(false);
+      updateDisplay(String(Number((parseFloat(display) / 100).toPrecision(10))));
       setFresh(true);
       return;
     }
@@ -88,15 +136,74 @@ export const UcatBasicCalculator: React.FC = () => {
     pressDigit(b);
   };
 
+  useEffect(() => {
+    if (!keyboardEnabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pressDigit(e.key);
+      } else if (e.key === '.') {
+        e.preventDefault();
+        pressDigit('.');
+      } else if (e.key === '+') {
+        e.preventDefault();
+        pressOp('+');
+      } else if (e.key === '-') {
+        e.preventDefault();
+        pressOp('-');
+      } else if (e.key === '*' || e.key === 'x' || e.key === 'X') {
+        e.preventDefault();
+        pressOp('×');
+      } else if (e.key === '/') {
+        e.preventDefault();
+        pressOp('÷');
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        pressEq();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        pressBackspace();
+      } else if (e.key === 'Delete' || e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        pressClear();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  const buttons = [
+    ['MRC', 'M-', 'M+', 'ON/C'],
+    ['±', '√', '%', '÷'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '.', '⌫', '='],
+  ];
+
   return (
-    <div className="border border-[var(--rule)] bg-[var(--surface)] p-4 w-full max-w-[260px]">
+    <div className="border border-[var(--rule)] bg-[var(--surface)] p-4 w-full max-w-[272px] shadow-lg">
       <div className="flex items-center justify-between mb-2">
         <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--text-muted)] inline-flex items-center gap-1">
           <Calculator className="w-3 h-3 text-[var(--accent)]" />
           UCAT Basic Calc
         </span>
-        <span className="text-[10px] font-mono-tabular text-[var(--text-muted)]">
-          {op ?? ''}
+        <span className="text-[10px] font-mono-tabular text-[var(--text-muted)] flex items-center gap-1.5">
+          {memory !== 0 && (
+            <span className="px-1 border border-[var(--accent)] text-[var(--accent)]">M</span>
+          )}
+          {op ?? (keyboardEnabled ? 'Numpad OK' : '')}
         </span>
       </div>
       <div className="bg-[var(--bg)] border border-[var(--rule)] px-3 py-2 text-right font-mono-tabular text-lg text-[var(--ink)] mb-2.5 truncate">
@@ -107,11 +214,13 @@ export const UcatBasicCalculator: React.FC = () => {
           <button
             key={b}
             type="button"
-            onClick={() => handleBtn(b)}
+            onClick={() => (b === '⌫' ? pressBackspace() : handleBtn(b))}
             className={`py-2 text-xs font-mono-tabular border cursor-pointer transition-colors ${
               b === '='
                 ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)] font-semibold'
-                : ['+', '-', '×', '÷', 'C'].includes(b)
+                : b === 'ON/C'
+                ? 'border-[var(--danger)]/50 text-[var(--danger)] hover:bg-[var(--danger)]/10'
+                : ['MRC', 'M-', 'M+', '+', '-', '×', '÷'].includes(b)
                 ? 'border-[var(--rule)] text-[var(--ink)] hover:border-[var(--accent)]'
                 : 'border-[var(--rule)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-strong)]'
             }`}
@@ -139,15 +248,15 @@ const UcatRevisionTools: React.FC = () => {
   const qrScaled = scaleSubtest(qr, 36);
   const total = vrScaled + dmScaled + qrScaled;
   const decile =
-    total >= 2160
-      ? 'Top 10% (9th decile)'
-      : total >= 2040
-      ? 'Top 20% (8th decile)'
-      : total >= 1950
-      ? 'Top 30% (7th decile)'
-      : total >= 1860
-      ? 'Above average (5th–6th decile)'
-      : 'Below cohort median (~1860)';
+    total >= 2250
+      ? 'Top 10% (9th decile · 2026 ≥2250)'
+      : total >= 2140
+      ? 'Top 20% (8th decile · 2026 ≥2140)'
+      : total >= 2050
+      ? 'Top 30% (7th decile · 2026 ≥2050)'
+      : total >= 1920
+      ? 'Above median (5th–6th decile · 2026 median 1920)'
+      : 'Below 2026 cohort median (1920 · mean 1918)';
 
   const MENTAL_CARDS = [
     { q: 'Percentage change formula', a: '((New − Old) / Old) × 100. Always divide by the ORIGINAL value.' },
