@@ -1001,7 +1001,33 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
             type="button"
             disabled={matchingQuestions.length === 0}
             onClick={() => {
-              const slice = matchingQuestions.slice(0, countChoice);
+              let slice: UcatBankQuestion[];
+              if (subtestFilter === 'ALL') {
+                const buckets: Record<UcatSubtest, UcatBankQuestion[]> = {
+                  VR: matchingQuestions.filter((q) => q.subtest === 'VR'),
+                  DM: matchingQuestions.filter((q) => q.subtest === 'DM'),
+                  QR: matchingQuestions.filter((q) => q.subtest === 'QR'),
+                  SJT: matchingQuestions.filter((q) => q.subtest === 'SJT'),
+                };
+                const order: UcatSubtest[] = ['VR', 'DM', 'QR', 'SJT'];
+                const mixed: UcatBankQuestion[] = [];
+                let round = 0;
+                while (mixed.length < countChoice && mixed.length < matchingQuestions.length) {
+                  let added = false;
+                  for (const sub of order) {
+                    const item = buckets[sub][round];
+                    if (item && mixed.length < countChoice) {
+                      mixed.push(item);
+                      added = true;
+                    }
+                  }
+                  if (!added) break;
+                  round += 1;
+                }
+                slice = mixed;
+              } else {
+                slice = matchingQuestions.slice(0, countChoice);
+              }
               const label = `UCAT Bank · ${subtestFilter === 'ALL' ? 'Mixed' : subtestFilter}${
                 subtypeFilter !== 'ALL' ? ` (${subtypeFilter})` : ''
               } · ${slice.length}Q`;
