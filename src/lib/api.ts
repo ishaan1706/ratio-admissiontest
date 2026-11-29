@@ -1,8 +1,7 @@
 import { SectionAAttempt, SectionBEssayRecord } from '../types';
 
-const ATTEMPTS_KEY = 'ratio_lnat_attempts_v1';
-const ESSAYS_KEY = 'ratio_lnat_essays_v1';
 const REPORTS_KEY = 'ratio_lnat_reports_v1';
+const HISTORY_OWNER_HEADER = 'X-Ratio-History-Owner';
 
 // Static hosts (e.g. GitHub Pages) have no Express/SQLite backend; use localStorage directly.
 function isStaticHost(): boolean {
@@ -27,71 +26,55 @@ function writeLocal<T>(key: string, items: T[]): void {
   }
 }
 
-export async function fetchAttempts(): Promise<SectionAAttempt[]> {
-  if (!isStaticHost()) {
+type HistoryKind = 'attempts' | 'essays';
+type HistoryRecord = SectionAAttempt | SectionBEssayRecord;
+
+function historyKey(kind: HistoryKind, owner: string | null): string {
+  // On static hosts the old signed-out cache never contained server data.
+  if (owner === null && isStaticHost()) return `ratio_lnat_${kind}_v1`;
+  return `ratio_lnat_${kind}_v2:${owner === null ? 'browser' : `user:${owner}`}`;
+}
+
+export function mergeLnatHistory<T extends HistoryRecord>(local: T[], remote: T[]): T[] {
+  const unique = new Map([...remote, ...local].map((record) => [record.id, record]));
+  return [...unique.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+async function fetchHistory<T extends HistoryRecord>(kind: HistoryKind, owner: string | null): Promise<T[]> {
+  const key = historyKey(kind, owner);
+  if (owner !== null && !isStaticHost()) {
     try {
-      const res = await fetch('/api/attempts');
-      if (res.ok) {
-        const data = (await res.json()) as SectionAAttempt[];
-        writeLocal(ATTEMPTS_KEY, data);
-        return data;
+      const res = await fetch(`/api/${kind}`, { headers: { [HISTORY_OWNER_HEADER]: owner } });
+      if (res.ok && res.headers.get(HISTORY_OWNER_HEADER) === owner) {
+        return mergeLnatHistory(readLocal<T>(key), (await res.json()) as T[]);
       }
     } catch {
       // Fallback to localStorage
     }
   }
-  return readLocal<SectionAAttempt>(ATTEMPTS_KEY);
+  return readLocal<T>(key);
 }
 
-export async function saveAttempt(attempt: SectionAAttempt): Promise<void> {
-  const existing = readLocal<SectionAAttempt>(ATTEMPTS_KEY);
-  writeLocal(ATTEMPTS_KEY, [attempt, ...existing.filter((a) => a.id !== attempt.id)]);
-
-  if (!isStaticHost()) {
+async function saveHistory<T extends HistoryRecord>(kind: HistoryKind, owner: string | null, record: T): Promise<void> {
+  const key = historyKey(kind, owner);
+  writeLocal(key, mergeLnatHistory([record], readLocal<T>(key)));
+  if (owner !== null && !isStaticHost()) {
     try {
-      await fetch('/api/attempts', {
+      await fetch(`/api/${kind}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(attempt),
-      });
-    } catch {
-      // Saved locally even if API is unavailable
-    }
-  }
-}
-
-export async function fetchEssays(): Promise<SectionBEssayRecord[]> {
-  if (!isStaticHost()) {
-    try {
-      const res = await fetch('/api/essays');
-      if (res.ok) {
-        const data = (await res.json()) as SectionBEssayRecord[];
-        writeLocal(ESSAYS_KEY, data);
-        return data;
-      }
-    } catch {
-      // Fallback to localStorage
-    }
-  }
-  return readLocal<SectionBEssayRecord>(ESSAYS_KEY);
-}
-
-export async function saveEssay(essay: SectionBEssayRecord): Promise<void> {
-  const existing = readLocal<SectionBEssayRecord>(ESSAYS_KEY);
-  writeLocal(ESSAYS_KEY, [essay, ...existing.filter((e) => e.id !== essay.id)]);
-
-  if (!isStaticHost()) {
-    try {
-      await fetch('/api/essays', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(essay),
+        headers: { 'Content-Type': 'application/json', [HISTORY_OWNER_HEADER]: owner },
+        body: JSON.stringify(record),
       });
     } catch {
       // Saved locally
     }
   }
 }
+
+export const fetchAttempts = (owner: string | null) => fetchHistory<SectionAAttempt>('attempts', owner);
+export const fetchEssays = (owner: string | null) => fetchHistory<SectionBEssayRecord>('essays', owner);
+export const saveAttempt = (attempt: SectionAAttempt, owner: string | null) => saveHistory('attempts', owner, attempt);
+export const saveEssay = (essay: SectionBEssayRecord, owner: string | null) => saveHistory('essays', owner, essay);
 
 export async function submitQuestionReport(
   questionId: string,

@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer as createPortServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 import { createServer } from 'vite';
 
@@ -59,5 +66,123 @@ test('new mock material is addressable in the LNAT passage bank and essay studio
     assert.ok(essay.prompts.every(({ id, planningHints, counterArguments, modelOutline }) =>
       promptIds.includes(id) && planningHints.length && counterArguments.length && modelOutline.thesis
     ));
+  }
+});
+
+const historyCases = [
+  ['essays', 'fetchEssays', 'saveEssay', { id: 'same-essay-id', prompt_id: 'practice', essay_text: 'Private draft' }],
+  ['attempts', 'fetchAttempts', 'saveAttempt', { id: 'same-attempt-id', label: 'Private drill', mode: 'drill', correct: 0, total: 1, answers: { q1: 'A' } }],
+];
+
+test('signed-out LNAT history is browser-local and excludes old shared caches', async (t) => {
+  const api = await vite.ssrLoadModule('/src/lib/api.ts');
+  const oldWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const oldStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  t.after(() => {
+    if (oldWindow) Object.defineProperty(globalThis, 'window', oldWindow);
+    else delete globalThis.window;
+    if (oldStorage) Object.defineProperty(globalThis, 'localStorage', oldStorage);
+    else delete globalThis.localStorage;
+  });
+  const firstBrowser = new Map();
+  const secondBrowser = new Map();
+  let browser = firstBrowser;
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { hostname: 'localhost' } } });
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (key) => browser.get(key), setItem: (key, value) => browser.set(key, value) },
+  });
+  const network = t.mock.method(globalThis, 'fetch', async () => Response.json([{ id: 'legacy-server-record' }]));
+
+  for (const [kind, read, save, record] of historyCases) {
+    browser = firstBrowser;
+    const entry = { ...record, created_at: new Date().toISOString() };
+    firstBrowser.set(`ratio_lnat_${kind}_v1`, JSON.stringify([entry]));
+    secondBrowser.set(`ratio_lnat_${kind}_v1`, JSON.stringify([entry]));
+    assert.deepEqual(await api[read](null), []);
+    await api[save](entry, null);
+    assert.deepEqual(await api[read](null), [entry]);
+    browser = secondBrowser;
+    assert.deepEqual(await api[read](null), []);
+  }
+  assert.equal(network.mock.callCount(), 0);
+
+  for (const [, read, save, record] of historyCases) {
+    browser = firstBrowser;
+    const entry = { ...record, created_at: new Date().toISOString() };
+    await api[save](entry, 'owner-a');
+    assert.deepEqual(await api[read]('owner-a'), [entry]);
+    assert.deepEqual(await api[read]('owner-b'), []);
+  }
+});
+
+test('Express restricts LNAT reads and writes to the session account and ignores unowned legacy records', { timeout: 10000 }, async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'ratio-history-test-'));
+  const listener = createPortServer().listen(0, '127.0.0.1');
+  await once(listener, 'listening');
+  const { port } = listener.address();
+  await new Promise((resolve) => listener.close(resolve));
+  const server = spawn(process.execPath, ['server/index.mjs'], {
+    env: { ...process.env, DATA_DIR: folder, PORT: String(port), SESSION_SECRET: 'local-history-test' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    const abort = AbortSignal.timeout(5000);
+    const started = await Promise.race([
+      once(server.stdout, 'data', { signal: abort }).then(() => true),
+      once(server, 'exit', { signal: abort }).then(() => false),
+    ]);
+    assert.ok(started, 'test app started');
+    const db = new DatabaseSync(join(folder, 'ratio.db'));
+    try {
+      db.exec(`
+        INSERT INTO section_a_attempts VALUES ('legacy-attempt', 'drill', '', 0, 1, 0, 1, '{}', '{}', '2000-01-01');
+        INSERT INTO section_b_essays VALUES ('legacy-essay', 'prompt', '', '', '', 'Legacy draft', 2, 1, '{}', '2000-01-01');
+      `);
+    } finally {
+      db.close();
+    }
+
+    const call = (path, { cookie, owner, data } = {}) => fetch(`http://127.0.0.1:${port}/api/${path}`, {
+      method: data ? 'POST' : 'GET',
+      headers: {
+        ...(data && { 'Content-Type': 'application/json' }),
+        ...(cookie && { Cookie: cookie }),
+        ...(owner && { 'X-Ratio-History-Owner': owner }),
+      },
+      body: data ? JSON.stringify(data) : undefined,
+    });
+    const register = async (name) => {
+      const response = await call('auth/register', { data: { name, email: `${name}@example.test`, password: 'test-password' } });
+      assert.equal(response.status, 201);
+      const { user } = await response.json();
+      return { cookie: response.headers.get('set-cookie').split(';')[0], owner: user.id };
+    };
+    const alice = await register('alice');
+    const bob = await register('bob');
+
+    for (const [kind, , , record] of historyCases) {
+      assert.equal((await call(kind)).status, 401);
+      assert.equal((await call(kind, { data: record })).status, 401);
+      assert.deepEqual(await (await call(kind, alice)).json(), []);
+      assert.equal((await call(kind, { ...alice, data: record })).status, 201);
+      assert.deepEqual(await (await call(kind, bob)).json(), []);
+      assert.equal((await call(kind, { ...bob, owner: alice.owner })).status, 403);
+      assert.equal((await call(kind, { ...bob, owner: alice.owner, data: record })).status, 403);
+      assert.equal((await call(kind, { ...bob, data: { ...record, essay_text: 'Other draft', answers: { q1: 'B' } } })).status, 201);
+      const response = await call(kind, alice);
+      assert.equal(response.headers.get('X-Ratio-History-Owner'), alice.owner);
+      assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+      const [saved] = await response.json();
+      for (const [key, value] of Object.entries(record)) assert.deepEqual(saved[key], value);
+      assert.equal((await call(kind)).status, 401);
+    }
+  } finally {
+    if (server.exitCode === null) {
+      const exited = once(server, 'exit');
+      server.kill();
+      await exited;
+    }
+    await rm(folder, { recursive: true, force: true });
   }
 });

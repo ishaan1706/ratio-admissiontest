@@ -86,6 +86,15 @@ db.exec(`
     created_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS lnat_history (
+    user_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, kind, id)
+  );
+
   CREATE TABLE IF NOT EXISTS question_reports (
     id TEXT PRIMARY KEY,
     question_id TEXT NOT NULL,
@@ -446,21 +455,38 @@ app.post('/api/billing/redeem', (req, res) => {
   });
 });
 
-/* ── Existing LNAT Attempts, Essays & Question Reports ──────────────────── */
-app.get('/api/attempts', (_req, res) => {
-  const rows = db
-    .prepare('SELECT * FROM section_a_attempts ORDER BY created_at DESC LIMIT 50')
-    .all();
-  res.json(
-    rows.map((r) => ({
-      ...r,
-      skill_breakdown: JSON.parse(r.skill_breakdown),
-      answers: JSON.parse(r.answers),
-    }))
-  );
+/* ── LNAT Attempts, Essays & Question Reports ───────────────────────────── */
+function requireHistoryOwner(req, res, next) {
+  res.set('Cache-Control', 'private, no-store');
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Sign in required' });
+  const requestedOwner = req.get('X-Ratio-History-Owner');
+  if (requestedOwner && requestedOwner !== user.id) {
+    return res.status(403).json({ error: 'Account changed' });
+  }
+  res.set('X-Ratio-History-Owner', user.id);
+  res.locals.historyOwner = user.id;
+  next();
+}
+
+function readLnatHistory(owner, kind, limit) {
+  return db.prepare(
+    'SELECT payload FROM lnat_history WHERE user_id = ? AND kind = ? ORDER BY created_at DESC LIMIT ?'
+  ).all(owner, kind, limit).map(({ payload }) => JSON.parse(payload));
+}
+
+function writeLnatHistory(owner, kind, record) {
+  db.prepare(
+    `INSERT INTO lnat_history (user_id, kind, id, payload, created_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (user_id, kind, id) DO UPDATE SET payload = excluded.payload, created_at = excluded.created_at`
+  ).run(owner, kind, record.id, JSON.stringify(record), record.created_at);
+}
+
+app.get('/api/attempts', requireHistoryOwner, (_req, res) => {
+  res.json(readLnatHistory(res.locals.historyOwner, 'attempts', 50));
 });
 
-app.post('/api/attempts', (req, res) => {
+app.post('/api/attempts', requireHistoryOwner, (req, res) => {
   const {
     id,
     mode,
@@ -478,39 +504,27 @@ app.post('/api/attempts', (req, res) => {
   }
 
   const created_at = new Date().toISOString();
-  db.prepare(
-    `INSERT OR REPLACE INTO section_a_attempts
-     (id, mode, label, correct, total, projected_42, duration_seconds, skill_breakdown, answers, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    String(id),
-    String(mode),
-    String(label || mode),
-    Math.round(correct),
-    Math.round(total),
-    Math.round(projected_42 || 0),
-    Math.round(duration_seconds || 0),
-    JSON.stringify(skill_breakdown || {}),
-    JSON.stringify(answers || {}),
-    created_at
-  );
+  writeLnatHistory(res.locals.historyOwner, 'attempts', {
+    id: String(id),
+    mode: String(mode),
+    label: String(label || mode),
+    correct: Math.round(correct),
+    total: Math.round(total),
+    projected_42: Math.round(projected_42 || 0),
+    duration_seconds: Math.round(duration_seconds || 0),
+    skill_breakdown: skill_breakdown || {},
+    answers: answers || {},
+    created_at,
+  });
 
   res.status(201).json({ id, created_at });
 });
 
-app.get('/api/essays', (_req, res) => {
-  const rows = db
-    .prepare('SELECT * FROM section_b_essays ORDER BY created_at DESC LIMIT 30')
-    .all();
-  res.json(
-    rows.map((r) => ({
-      ...r,
-      rubric_scores: JSON.parse(r.rubric_scores),
-    }))
-  );
+app.get('/api/essays', requireHistoryOwner, (_req, res) => {
+  res.json(readLnatHistory(res.locals.historyOwner, 'essays', 30));
 });
 
-app.post('/api/essays', (req, res) => {
+app.post('/api/essays', requireHistoryOwner, (req, res) => {
   const {
     id,
     prompt_id,
@@ -528,22 +542,18 @@ app.post('/api/essays', (req, res) => {
   }
 
   const created_at = new Date().toISOString();
-  db.prepare(
-    `INSERT OR REPLACE INTO section_b_essays
-     (id, prompt_id, prompt_text, set_title, plan_text, essay_text, word_count, duration_seconds, rubric_scores, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    String(id),
-    String(prompt_id),
-    String(prompt_text || ''),
-    String(set_title || ''),
-    String(plan_text || ''),
+  writeLnatHistory(res.locals.historyOwner, 'essays', {
+    id: String(id),
+    prompt_id: String(prompt_id),
+    prompt_text: String(prompt_text || ''),
+    set_title: String(set_title || ''),
+    plan_text: String(plan_text || ''),
     essay_text,
-    Math.round(word_count || 0),
-    Math.round(duration_seconds || 0),
-    JSON.stringify(rubric_scores || {}),
-    created_at
-  );
+    word_count: Math.round(word_count || 0),
+    duration_seconds: Math.round(duration_seconds || 0),
+    rubric_scores: rubric_scores || {},
+    created_at,
+  });
 
   res.status(201).json({ id, created_at });
 });

@@ -10,7 +10,7 @@ import {
 } from './types';
 import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from './data/passages';
 import { TEST_BY_ID, TestId } from './data/allTests';
-import { fetchAttempts, fetchEssays, saveAttempt, saveEssay } from './lib/api';
+import { fetchAttempts, fetchEssays, mergeLnatHistory, saveAttempt, saveEssay } from './lib/api';
 import {
   RatioUser,
   fetchSession,
@@ -71,6 +71,14 @@ type SubTab = 'practice' | 'resources' | 'progress';
 
 const MISTAKE_DRILL_LABEL = 'LNAT Mistake Retry';
 
+interface LnatHistory {
+  owner: string | null | undefined;
+  attempts: SectionAAttempt[];
+  essays: SectionBEssayRecord[];
+}
+
+const EMPTY_LNAT_HISTORY: LnatHistory = { owner: undefined, attempts: [], essays: [] };
+
 export const App: React.FC = () => {
   const [onWelcome, setOnWelcome] = useState(true);
   const [activeTest, setActiveTest] = useState<TestId>('lnat');
@@ -86,14 +94,13 @@ export const App: React.FC = () => {
   } | null>(null);
   const [lastAttempt, setLastAttempt] = useState<SectionAAttempt | null>(null);
   const [lastQuestions, setLastQuestions] = useState<LnatQuestion[]>([]);
-  const [attempts, setAttempts] = useState<SectionAAttempt[]>([]);
-  const [essays, setEssays] = useState<SectionBEssayRecord[]>([]);
+  const [lnatHistory, setLnatHistory] = useState(EMPTY_LNAT_HISTORY);
   const [genericAttempts, setGenericAttempts] = useState<GenericAttempt[]>(() =>
     loadGenericAttempts()
   );
 
   // Commercial state: Account, per-test entitlements, Stripe readiness, Legal modals
-  const [user, setUser] = useState<RatioUser | null>(null);
+  const [sessionUser, setSessionUser] = useState<RatioUser | null>();
   const [unlockedTests, setUnlockedTests] = useState<string[]>(() => getLocalEntitlements());
   const [stripeConfigured, setStripeConfigured] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -101,6 +108,9 @@ export const App: React.FC = () => {
   const [pricingReason, setPricingReason] = useState<string | null>(null);
   const [legalDoc, setLegalDoc] = useState<LegalDoc>(null);
 
+  const user = sessionUser ?? null;
+  const historyOwner = sessionUser === undefined ? undefined : sessionUser?.id ?? null;
+  const { attempts, essays } = lnatHistory.owner === historyOwner ? lnatHistory : EMPTY_LNAT_HISTORY;
   const bundleActive = isBundleUnlocked(unlockedTests);
   const activeTestUnlocked = hasTestAccess(unlockedTests, activeTest);
 
@@ -114,10 +124,8 @@ export const App: React.FC = () => {
   }, [theme]);
 
   useEffect(() => {
-    fetchAttempts().then(setAttempts);
-    fetchEssays().then(setEssays);
     fetchSession().then(({ user: u, stripeConfigured: sc }) => {
-      setUser(u);
+      setSessionUser((current) => current === undefined ? u : current);
       setStripeConfigured(sc);
       const serverEnt = userEntitlements(u);
       if (serverEnt.length > 0) {
@@ -126,6 +134,20 @@ export const App: React.FC = () => {
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (historyOwner === undefined) return;
+    let active = true;
+    Promise.all([fetchAttempts(historyOwner), fetchEssays(historyOwner)]).then(([loadedAttempts, loadedEssays]) => {
+      if (!active) return;
+      setLnatHistory((prev) => ({
+        owner: historyOwner,
+        attempts: mergeLnatHistory(prev.owner === historyOwner ? prev.attempts : [], loadedAttempts),
+        essays: mergeLnatHistory(prev.owner === historyOwner ? prev.essays : [], loadedEssays),
+      }));
+    });
+    return () => { active = false; };
+  }, [historyOwner]);
 
   const openPricing = (reason?: string) => {
     setPricingReason(reason || null);
@@ -224,14 +246,22 @@ export const App: React.FC = () => {
       setLastAttempt(attempt);
       setLastQuestions(questions);
     }
-    setAttempts((prev) => [attempt, ...prev]);
+    const owner = historyOwner ?? null;
+    setLnatHistory((prev) => {
+      const current = prev.owner === owner ? prev : EMPTY_LNAT_HISTORY;
+      return { owner, essays: current.essays, attempts: mergeLnatHistory([attempt], current.attempts) };
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    await saveAttempt(attempt);
+    await saveAttempt(attempt, owner);
   };
 
   const handleSaveEssay = async (record: SectionBEssayRecord) => {
-    setEssays((prev) => [record, ...prev]);
-    await saveEssay(record);
+    const owner = historyOwner ?? null;
+    setLnatHistory((prev) => {
+      const current = prev.owner === owner ? prev : EMPTY_LNAT_HISTORY;
+      return { owner, attempts: current.attempts, essays: mergeLnatHistory([record], current.essays) };
+    });
+    await saveEssay(record, owner);
   };
 
   const handleCompleteMock = (essay?: SectionBEssayRecord) => {
@@ -256,7 +286,14 @@ export const App: React.FC = () => {
         user={user}
         unlockedTests={unlockedTests}
         onAuthChange={(u) => {
-          setUser(u);
+          setSessionUser(u);
+          if ((u?.id ?? null) !== historyOwner) {
+            setLnatHistory(EMPTY_LNAT_HISTORY);
+            setActiveExam(null);
+            setMockWriting(null);
+            setLastAttempt(null);
+            setLastQuestions([]);
+          }
           if (u) {
             const serverEnt = userEntitlements(u);
             if (serverEnt.length > 0) {
@@ -433,7 +470,7 @@ export const App: React.FC = () => {
                     onRetryMistakes={handleRetryMistakes}
                   />
                 ) : lnatSection === 'B' ? (
-                  <EssayStudio onSaveEssay={handleSaveEssay} savedEssays={essays} />
+                  <EssayStudio key={historyOwner ?? ''} onSaveEssay={handleSaveEssay} savedEssays={essays} />
                 ) : (
                   <LnatRevisionLab />
                 )}
