@@ -1,3 +1,5 @@
+import { canExportLnatHistoryKey } from './api';
+
 export type EntitlementPlan = 'free' | 'single' | 'bundle' | 'pro';
 
 export interface RatioUser {
@@ -257,12 +259,12 @@ export async function redeemAccessCode(
   }
 }
 
-export function exportAllProgressJson(): void {
+export function exportAllProgressJson(owner: string): void {
   const dump: Record<string, string | null> = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith('ratio_')) {
+      if (k && k.startsWith('ratio_') && canExportLnatHistoryKey(k, owner)) {
         dump[k] = localStorage.getItem(k);
       }
     }

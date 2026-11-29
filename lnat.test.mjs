@@ -74,6 +74,41 @@ const historyCases = [
   ['attempts', 'fetchAttempts', 'saveAttempt', { id: 'same-attempt-id', label: 'Private drill', mode: 'drill', correct: 0, total: 1, answers: { q1: 'A' } }],
 ];
 
+test('progress export contains only the current account’s LNAT history', async (t) => {
+  const { exportAllProgressJson } = await vite.ssrLoadModule('/src/lib/account.ts');
+  const entries = new Map([
+    ['ratio_lnat_essays_v2:user:alice', 'alice draft'],
+    ['ratio_lnat_attempts_v2:user:alice', 'alice drill'],
+    ['ratio_lnat_essays_v2:user:bob', 'bob draft'],
+    ['ratio_lnat_attempts_v2:user:alice-extra', 'other drill'],
+    ['ratio_lnat_attempts_v2:browser', 'guest drill'],
+    ['ratio_lnat_essays_v1', 'legacy draft'],
+    ['ratio_tara_essays_v1', 'other track'],
+  ]);
+  const stub = (key, value) => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, key, original);
+      else delete globalThis[key];
+    });
+  };
+  stub('localStorage', {
+    length: entries.size,
+    getItem: (key) => entries.get(key),
+    key: (index) => [...entries.keys()][index],
+  });
+  stub('document', { createElement: () => ({ click() {} }) });
+  let blob;
+  t.mock.method(URL, 'createObjectURL', (value) => { blob = value; return 'blob:test'; });
+  exportAllProgressJson('alice');
+  assert.deepEqual(JSON.parse(await blob.text()).data, {
+    'ratio_lnat_essays_v2:user:alice': 'alice draft',
+    'ratio_lnat_attempts_v2:user:alice': 'alice drill',
+    'ratio_tara_essays_v1': 'other track',
+  });
+});
+
 test('signed-out LNAT history is browser-local and excludes old shared caches', async (t) => {
   const api = await vite.ssrLoadModule('/src/lib/api.ts');
   const oldWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');

@@ -124,7 +124,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
             <button
               type="button"
-              onClick={exportAllProgressJson}
+              onClick={() => exportAllProgressJson(user.id)}
               className="w-full py-2.5 rounded-xl border border-white/10 hover:border-white/25 text-xs text-zinc-200 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Export Progress Backup (.json)

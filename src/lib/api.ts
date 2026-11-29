@@ -35,6 +35,11 @@ function historyKey(kind: HistoryKind, owner: string | null): string {
   return `ratio_lnat_${kind}_v2:${owner === null ? 'browser' : `user:${owner}`}`;
 }
 
+export function canExportLnatHistoryKey(key: string, owner: string): boolean {
+  return !/^ratio_lnat_(attempts|essays)_v\d+(?::|$)/.test(key) ||
+    key === historyKey('attempts', owner) || key === historyKey('essays', owner);
+}
+
 export function mergeLnatHistory<T extends HistoryRecord>(local: T[], remote: T[]): T[] {
   const unique = new Map([...remote, ...local].map((record) => [record.id, record]));
   return [...unique.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
