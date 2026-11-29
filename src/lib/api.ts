@@ -35,6 +35,11 @@ function historyKey(kind: HistoryKind, owner: string | null): string {
   return `ratio_lnat_${kind}_v2:${owner === null ? 'browser' : `user:${owner}`}`;
 }
 
+export function hasLocalLnatHistory(owner: string): boolean {
+  return localStorage.getItem(historyKey('attempts', owner)) != null ||
+    localStorage.getItem(historyKey('essays', owner)) != null;
+}
+
 export function canExportLnatHistoryKey(key: string, owner: string): boolean {
   return !/^ratio_lnat_(attempts|essays)_v\d+(?::|$)/.test(key) ||
     key === historyKey('attempts', owner) || key === historyKey('essays', owner);

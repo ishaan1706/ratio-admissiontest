@@ -177,12 +177,39 @@ test('GitHub Pages sign-in restores history for the same normalized email only',
   await account.logoutAccount();
   assert.equal(account.getLocalUser(), null);
   now.mock.mockImplementation(() => 2000);
+  const rejectedLogin = await account.loginAccount('alice@example.test', 'wrong-password');
+  const sessionAfterRejection = account.getLocalUser();
+  await account.logoutAccount();
+  const duplicate = await account.registerAccount('Someone else', ' ALICE@example.test ', 'wrong-password');
+  await account.logoutAccount();
+  const exposed = [];
+  for (const result of [rejectedLogin, duplicate]) {
+    if (!result.user) continue;
+    for (const [, read] of historyCases) exposed.push(...await api[read](result.user.id));
+  }
+  assert.deepEqual(exposed, [], 'wrong-password login or duplicate registration cannot open saved history');
+  assert.equal(sessionAfterRejection, null);
+  assert.equal(rejectedLogin.user, undefined);
+  assert.equal(duplicate.user, undefined);
+  assert.ok(rejectedLogin.error);
+  assert.ok(duplicate.error);
   const { user: second } = await account.loginAccount(' alice@example.test ', 'test-password');
   for (const [, read, , record] of historyCases) assert.deepEqual(await api[read](second.id), [record]);
   assert.equal(second.id, first.id);
   await account.logoutAccount();
+  const missing = await account.loginAccount('bob@example.test', 'test-password');
+  assert.ok(missing.error);
+  await account.registerAccount('Bob', 'bob@example.test', 'test-password');
+  await account.logoutAccount();
   const { user: other } = await account.loginAccount('bob@example.test', 'test-password');
   for (const [, read] of historyCases) assert.deepEqual(await api[read](other.id), []);
+  const aliceCredentials = JSON.parse(entries.get(first.id));
+  const bobCredentials = JSON.parse(entries.get(other.id));
+  assert.equal(Buffer.from(aliceCredentials.salt, 'base64').length, 16);
+  assert.equal(Buffer.from(aliceCredentials.hash, 'base64').length, 32);
+  assert.notEqual(aliceCredentials.salt, bobCredentials.salt);
+  assert.notEqual(aliceCredentials.hash, bobCredentials.hash);
+  assert.ok(!entries.get(first.id).includes('test-password'));
 
   const legacy = { ...first, id: 'local-3000', email: 'legacy@example.test' };
   account.setLocalUser(legacy);
@@ -191,6 +218,17 @@ test('GitHub Pages sign-in restores history for the same normalized email only',
   const { user: restored } = await account.loginAccount(legacy.email, 'test-password');
   assert.equal(restored.id, legacy.id);
   for (const [, read, , record] of historyCases) assert.deepEqual(await api[read](restored.id), [record]);
+  await account.logoutAccount();
+  assert.ok((await account.loginAccount(legacy.email, 'wrong-password')).error);
+
+  const signedOutLegacyId = 'ratio-local-account:earlier%40example.test';
+  for (const [, , save, record] of historyCases) await api[save](record, signedOutLegacyId);
+  assert.ok((await account.registerAccount('Earlier', 'earlier@example.test', 'test-password')).error);
+  const { user: upgraded } = await account.loginAccount('earlier@example.test', 'test-password');
+  assert.equal(upgraded.id, signedOutLegacyId);
+  for (const [, read, , record] of historyCases) assert.deepEqual(await api[read](upgraded.id), [record]);
+  await account.logoutAccount();
+  assert.ok((await account.loginAccount(upgraded.email, 'wrong-password')).error);
 });
 
 test('an active essay draft resets when leaving an account, not when a guest signs in', async () => {
