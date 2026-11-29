@@ -328,7 +328,8 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
 
     let earned = 0;
     let maxTotal = 0;
-    const nextItems = { ...store.items };
+    const latestStore = loadUcatPracticeStore();
+    const nextItems = { ...latestStore.items };
     const nowIso = new Date().toISOString();
 
     for (const q of session.questions) {
@@ -357,9 +358,9 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
     }
 
     const completedDays =
-      session.kind === 'daily' && !store.completedDays.includes(today)
-        ? [...store.completedDays, today]
-        : store.completedDays;
+      session.kind === 'daily' && !latestStore.completedDays.includes(today)
+        ? [...latestStore.completedDays, today]
+        : latestStore.completedDays;
 
     updateStore({ items: nextItems, completedDays });
 
@@ -377,12 +378,13 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
 
   const setMistakeReason = (qId: string, reasonId: string) => {
     setReasons((prev) => ({ ...prev, [qId]: reasonId }));
-    if (store.items[qId]) {
+    const latestStore = loadUcatPracticeStore();
+    if (latestStore.items[qId]) {
       updateStore({
-        ...store,
+        ...latestStore,
         items: {
-          ...store.items,
-          [qId]: { ...store.items[qId], mistakeReason: reasonId, inQueue: true },
+          ...latestStore.items,
+          [qId]: { ...latestStore.items[qId], mistakeReason: reasonId, inQueue: true },
         },
       });
     }
