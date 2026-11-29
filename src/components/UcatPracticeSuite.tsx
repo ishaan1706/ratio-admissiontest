@@ -619,12 +619,16 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
                           <button
                             key={optLabel}
                             type="button"
+                            disabled={isChecked}
                             onClick={() => {
+                              if (isChecked) return;
                               const next = [...arr];
                               next[sIdx] = oIdx;
                               setAnswers((prev) => ({ ...prev, [q.id]: next }));
                             }}
-                            className={`px-3 py-1 text-xs font-semibold border cursor-pointer ${
+                            className={`px-3 py-1 text-xs font-semibold border ${
+                              isChecked ? 'cursor-default opacity-80' : 'cursor-pointer'
+                            } ${
                               val === oIdx
                                 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                                 : 'border-[var(--rule)] text-[var(--text-muted)] hover:text-[var(--ink)]'
@@ -658,16 +662,20 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() =>
+                          disabled={isChecked}
+                          onClick={() => {
+                            if (isChecked) return;
                             setAnswers((prev) => ({
                               ...prev,
                               [q.id]: {
                                 most: oIdx,
                                 least: cur.least === oIdx ? null : cur.least,
                               },
-                            }))
-                          }
-                          className={`px-2.5 py-1 text-xs border cursor-pointer ${
+                            }));
+                          }}
+                          className={`px-2.5 py-1 text-xs border ${
+                            isChecked ? 'cursor-default opacity-80' : 'cursor-pointer'
+                          } ${
                             cur.most === oIdx
                               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                               : 'border-[var(--rule)] text-[var(--text-muted)]'
@@ -677,16 +685,20 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
+                          disabled={isChecked}
+                          onClick={() => {
+                            if (isChecked) return;
                             setAnswers((prev) => ({
                               ...prev,
                               [q.id]: {
                                 most: cur.most === oIdx ? null : cur.most,
                                 least: oIdx,
                               },
-                            }))
-                          }
-                          className={`px-2.5 py-1 text-xs border cursor-pointer ${
+                            }));
+                          }}
+                          className={`px-2.5 py-1 text-xs border ${
+                            isChecked ? 'cursor-default opacity-80' : 'cursor-pointer'
+                          } ${
                             cur.least === oIdx
                               ? 'border-[var(--danger)] bg-[var(--danger)]/15 text-[var(--danger)] font-semibold'
                               : 'border-[var(--rule)] text-[var(--text-muted)]'
@@ -710,8 +722,14 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
                     <button
                       key={oIdx}
                       type="button"
-                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: oIdx }))}
-                      className={`w-full text-left px-4 py-2.5 border flex items-start gap-3 cursor-pointer transition-colors ${
+                      disabled={isChecked}
+                      onClick={() => {
+                        if (isChecked) return;
+                        setAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
+                      }}
+                      className={`w-full text-left px-4 py-2.5 border flex items-start gap-3 transition-colors ${
+                        isChecked ? 'cursor-default' : 'cursor-pointer'
+                      } ${
                         isCorrectOpt
                           ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--ink)]'
                           : isWrongSelected
