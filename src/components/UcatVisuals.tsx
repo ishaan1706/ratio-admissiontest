@@ -362,7 +362,7 @@ export const UcatVennVisual: React.FC<{
             {singles[0]?.[1] ?? ''}
           </text>
           <text x={180} y={103} textAnchor="middle" fontSize={14} fontWeight={700} fill={numFill} fontFamily="monospace">
-            {pairs[0]?.[1] ?? ''}
+            {pairs[0]?.value ?? ''}
           </text>
           <text x={248} y={103} textAnchor="middle" fontSize={14} fontWeight={700} fill={numFill} fontFamily="monospace">
             {singles[1]?.[1] ?? ''}
@@ -412,13 +412,13 @@ export const UcatVennVisual: React.FC<{
 
           {/* Pairwise overlaps: A∩B, A∩C, B∩C */}
           <text x={180} y={82} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={numFill} fontFamily="monospace">
-            {findPair(singles[0][0], singles[1][0]) ?? pairs[0]?.[1] ?? ''}
+            {findPair(singles[0][0], singles[1][0]) ?? pairs[0]?.value ?? ''}
           </text>
           <text x={142} y={142} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={numFill} fontFamily="monospace">
-            {findPair(singles[0][0], singles[2][0]) ?? pairs[1]?.[1] ?? ''}
+            {findPair(singles[0][0], singles[2][0]) ?? pairs[1]?.value ?? ''}
           </text>
           <text x={218} y={142} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={numFill} fontFamily="monospace">
-            {findPair(singles[1][0], singles[2][0]) ?? pairs[2]?.[1] ?? ''}
+            {findPair(singles[1][0], singles[2][0]) ?? pairs[2]?.value ?? ''}
           </text>
 
           {/* Triple intersection */}
