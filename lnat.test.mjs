@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { createServer as createPortServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -220,4 +220,54 @@ test('Express restricts LNAT reads and writes to the session account and ignores
     }
     await rm(folder, { recursive: true, force: true });
   }
+});
+
+test('Express persists a private, installation-specific session secret when none is configured', { timeout: 10000 }, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'ratio-session-secret-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const start = async (folder) => {
+    const listener = createPortServer().listen(0, '127.0.0.1');
+    await once(listener, 'listening');
+    const { port } = listener.address();
+    await new Promise((resolve) => listener.close(resolve));
+    const server = spawn(process.execPath, ['server/index.mjs'], {
+      env: { ...process.env, DATA_DIR: folder, PORT: String(port), SESSION_SECRET: '' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const stop = async () => {
+      if (server.exitCode !== null || server.signalCode !== null) return;
+      const exited = once(server, 'exit');
+      server.kill();
+      await exited;
+    };
+    t.after(stop);
+    const signal = AbortSignal.timeout(5000);
+    const started = await Promise.race([
+      once(server.stdout, 'data', { signal }).then(() => true),
+      once(server, 'exit', { signal }).then(() => false),
+    ]);
+    assert.ok(started, 'test app started without a configured secret');
+    return { url: `http://127.0.0.1:${port}/api`, stop };
+  };
+  const folder = join(root, 'first');
+  const first = await start(folder);
+  const secretPath = join(folder, 'session-secret');
+  const firstSecret = await readFile(secretPath, 'utf8');
+  assert.ok(/^[0-9a-f]{64}$/.test(firstSecret), 'generated secret has the expected format');
+  assert.equal((await stat(secretPath)).mode & 0o777, 0o600);
+  const registered = await fetch(`${first.url}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Alice', email: 'alice@example.test', password: 'test-password' }),
+  });
+  assert.equal(registered.status, 201);
+  const cookie = registered.headers.get('set-cookie').split(';')[0];
+  await first.stop();
+
+  const restarted = await start(folder);
+  assert.ok(await readFile(secretPath, 'utf8') === firstSecret, 'the secret survives restart');
+  assert.equal((await fetch(`${restarted.url}/essays`, { headers: { Cookie: cookie } })).status, 200);
+  const other = join(root, 'second');
+  await start(other);
+  assert.ok(await readFile(join(other, 'session-secret'), 'utf8') !== firstSecret, 'a separate installation generates its own secret');
 });

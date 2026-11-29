@@ -14,9 +14,36 @@ const DATA_DIR = process.env.DATA_DIR || '/home/ubuntu/lnat-prep-data';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const DB_PATH = path.join(DATA_DIR, 'ratio.db');
 
-const SESSION_SECRET =
-  process.env.SESSION_SECRET ||
-  crypto.createHash('sha256').update(`ratio-local-secret-${DB_PATH}`).digest('hex');
+function loadSessionSecret() {
+  const secretPath = path.join(DATA_DIR, 'session-secret');
+  try {
+    return readSessionSecret(secretPath);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+
+  const pendingDir = fs.mkdtempSync(path.join(DATA_DIR, '.session-secret-'));
+  try {
+    const pendingPath = path.join(pendingDir, 'secret');
+    fs.writeFileSync(pendingPath, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+    try {
+      fs.linkSync(pendingPath, secretPath);
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+    return readSessionSecret(secretPath);
+  } finally {
+    fs.rmSync(pendingDir, { recursive: true, force: true });
+  }
+}
+
+function readSessionSecret(secretPath) {
+  const secret = fs.readFileSync(secretPath, 'utf8');
+  if (!/^[0-9a-f]{64}$/.test(secret)) throw new Error('Invalid persisted session secret');
+  return secret;
+}
+
+const SESSION_SECRET = process.env.SESSION_SECRET || loadSessionSecret();
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
