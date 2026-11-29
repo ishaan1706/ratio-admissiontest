@@ -151,6 +151,48 @@ test('signed-out LNAT history is browser-local and excludes old shared caches', 
   }
 });
 
+test('GitHub Pages sign-in restores history for the same normalized email only', async (t) => {
+  const account = await vite.ssrLoadModule('/src/lib/account.ts');
+  const api = await vite.ssrLoadModule('/src/lib/api.ts');
+  const entries = new Map();
+  for (const [key, value] of Object.entries({
+    window: { location: { hostname: 'ratio.github.io' } },
+    localStorage: {
+      getItem: (key) => entries.get(key),
+      setItem: (key, value) => entries.set(key, value),
+      removeItem: (key) => entries.delete(key),
+    },
+  })) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, key, original);
+      else delete globalThis[key];
+    });
+  }
+  t.mock.method(globalThis, 'fetch', async () => new Response('Not found', { status: 404 }));
+  const now = t.mock.method(Date, 'now', () => 1000);
+  const { user: first } = await account.registerAccount('Alice', 'Alice@Example.test', 'test-password');
+  for (const [, , save, record] of historyCases) await api[save](record, first.id);
+  await account.logoutAccount();
+  assert.equal(account.getLocalUser(), null);
+  now.mock.mockImplementation(() => 2000);
+  const { user: second } = await account.loginAccount(' alice@example.test ', 'test-password');
+  for (const [, read, , record] of historyCases) assert.deepEqual(await api[read](second.id), [record]);
+  assert.equal(second.id, first.id);
+  await account.logoutAccount();
+  const { user: other } = await account.loginAccount('bob@example.test', 'test-password');
+  for (const [, read] of historyCases) assert.deepEqual(await api[read](other.id), []);
+
+  const legacy = { ...first, id: 'local-3000', email: 'legacy@example.test' };
+  account.setLocalUser(legacy);
+  for (const [, , save, record] of historyCases) await api[save](record, legacy.id);
+  await account.logoutAccount();
+  const { user: restored } = await account.loginAccount(legacy.email, 'test-password');
+  assert.equal(restored.id, legacy.id);
+  for (const [, read, , record] of historyCases) assert.deepEqual(await api[read](restored.id), [record]);
+});
+
 test('Express restricts LNAT reads and writes to the session account and ignores unowned legacy records', { timeout: 10000 }, async () => {
   const folder = await mkdtemp(join(tmpdir(), 'ratio-history-test-'));
   const listener = createPortServer().listen(0, '127.0.0.1');

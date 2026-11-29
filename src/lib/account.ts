@@ -74,10 +74,35 @@ export function getLocalUser(): RatioUser | null {
   }
 }
 
+function localAccountKey(email: string): string {
+  return `ratio-local-account:${encodeURIComponent(email.trim().toLowerCase())}`;
+}
+
+function localAccountId(email: string): string {
+  const key = localAccountKey(email);
+  try {
+    const previous = getLocalUser();
+    if (previous && /^local-\d+$/.test(previous.id) && localAccountKey(previous.email) === key) {
+      return previous.id;
+    }
+    const remembered = localStorage.getItem(key);
+    if (remembered) return remembered;
+  } catch {
+    // ignore
+  }
+  return key;
+}
+
 export function setLocalUser(user: RatioUser | null): void {
   try {
     if (user) localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(user));
-    else localStorage.removeItem(LOCAL_USER_KEY);
+    else {
+      const previous = getLocalUser();
+      localStorage.removeItem(LOCAL_USER_KEY);
+      if (previous && /^local-\d+$/.test(previous.id)) {
+        localStorage.setItem(localAccountKey(previous.email), previous.id);
+      }
+    }
   } catch {
     // ignore
   }
@@ -135,7 +160,7 @@ export async function loginAccount(
   } catch {
     const unlockedTests = getLocalEntitlements();
     const local: RatioUser = {
-      id: `local-${Date.now()}`,
+      id: localAccountId(email),
       email,
       name: email.split('@')[0] || 'Student',
       plan: unlockedTests.includes('all') ? 'bundle' : unlockedTests.length > 0 ? 'single' : 'free',
@@ -165,7 +190,7 @@ export async function registerAccount(
   } catch {
     const unlockedTests = getLocalEntitlements();
     const local: RatioUser = {
-      id: `local-${Date.now()}`,
+      id: localAccountId(email),
       email,
       name: name.trim() || email.split('@')[0] || 'Student',
       plan: unlockedTests.includes('all') ? 'bundle' : unlockedTests.length > 0 ? 'single' : 'free',
