@@ -147,30 +147,39 @@ const CalculatorSpeedTrainer: React.FC = () => {
       return 0;
     }
   });
+  const sprintEndsAtRef = useRef<number>(0);
+  const scoreRef = useRef<number>(0);
+  const bestScoreRef = useRef<number>(bestScore);
+  scoreRef.current = score;
+  bestScoreRef.current = bestScore;
 
   useEffect(() => {
     if (!running) return;
-    if (secondsLeft <= 0) {
-      setRunning(false);
-      if (score > bestScore) {
-        setBestScore(score);
-        try {
-          localStorage.setItem(CALC_BEST_KEY, String(score));
-        } catch {
-          // ignore
+    const id = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((sprintEndsAtRef.current - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(id);
+        setRunning(false);
+        if (scoreRef.current > bestScoreRef.current) {
+          setBestScore(scoreRef.current);
+          try {
+            localStorage.setItem(CALC_BEST_KEY, String(scoreRef.current));
+          } catch {
+            // ignore
+          }
         }
       }
-      return;
-    }
-    const id = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
+    }, 250);
     return () => window.clearInterval(id);
-  }, [running, secondsLeft, score, bestScore]);
+  }, [running]);
 
   const startSprint = (nextTier: CalcTier = tier) => {
     setTier(nextTier);
     setScore(0);
     setAttempts(0);
     setSecondsLeft(60);
+    sprintEndsAtRef.current = Date.now() + 60_000;
     setFeedback(null);
     setTypedAnswer('');
     setPrompt(generateCalcPrompt(nextTier));
