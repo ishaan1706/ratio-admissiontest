@@ -1035,7 +1035,7 @@
         1
       ],
       "maxMarks": 2,
-      "explanation": "S1 Yes: Most (>50%) are orchids → potted in bark → not watered daily. S2 Yes: Orchid in A → bark → not watered daily. S3 No: Ferns are not said to be potted in bark. S4 Yes: Some ferns are in Greenhouse A (and ferns ≠ orchids? Wait—let's make sure the stem says 'No fern is an orchid' so S4 is 100% airtight!). S5 No: Non-orchids could also be potted in bark."
+      "explanation": "S1 Yes: Most (>50%) are orchids → potted in bark → not watered daily. S2 Yes: Every orchid in A is potted in bark, so none is watered daily. S3 No: Ferns are not said to be potted in bark. S4 Yes: Some ferns are in Greenhouse A and no fern is an orchid, so some plants in Greenhouse A are not orchids. S5 No: Non-orchids could also be potted in bark."
     },
     {
       "id": "ucat-bank-dm-08",
