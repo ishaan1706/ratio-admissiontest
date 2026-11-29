@@ -350,11 +350,15 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
 
   useEffect(() => {
     if (!session || finished || !session.timed) return;
-    const id = window.setInterval(() => {
+    if (secondsLeft <= 0) {
+      finishSession();
+      return;
+    }
+    const id = window.setTimeout(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
-    return () => window.clearInterval(id);
-  }, [session, finished]);
+    return () => window.clearTimeout(id);
+  }, [session, finished, secondsLeft]);
 
   // Pearson VUE keyboard shortcuts during active practice
   useEffect(() => {

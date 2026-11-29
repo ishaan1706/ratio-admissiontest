@@ -186,11 +186,19 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
 
   useEffect(() => {
     if (!activeRun || activeRun.phase === 'review') return;
-    const id = window.setInterval(() => {
+    if (secondsLeft <= 0) {
+      if (activeRun.phase === 'instructions') {
+        beginCurrentSection();
+      } else if (activeRun.phase === 'section') {
+        finishCurrentSection();
+      }
+      return;
+    }
+    const id = window.setTimeout(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
-    return () => window.clearInterval(id);
-  }, [activeRun]);
+    return () => window.clearTimeout(id);
+  }, [activeRun, secondsLeft]);
 
   // Pearson VUE keyboard shortcuts during active UCAT CBT section
   useEffect(() => {
