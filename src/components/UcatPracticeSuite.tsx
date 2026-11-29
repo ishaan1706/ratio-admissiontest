@@ -178,6 +178,49 @@ interface ActiveSession {
   totalSeconds: number;
 }
 
+const ACTIVE_SESSION_KEY = 'ratio_ucat_active_session_v1';
+
+interface SavedSessionDraft {
+  label: string;
+  kind: ActiveSession['kind'];
+  timed: boolean;
+  extraTime25: boolean;
+  questionIds: string[];
+  totalSeconds: number;
+  idx: number;
+  answers: Record<string, UcatUserAnswer>;
+  checked: Record<string, boolean>;
+  flagged: Record<string, boolean>;
+  reasons: Record<string, string>;
+  qSeconds: Record<string, number>;
+  secondsLeft: number;
+}
+
+function loadSessionDraft(): (SavedSessionDraft & { questions: UcatBankQuestion[] }) | null {
+  try {
+    const raw = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedSessionDraft;
+    if (!Array.isArray(parsed?.questionIds) || parsed.questionIds.length === 0) return null;
+    const byId = new Map(UCAT_BANK.questions.map((q) => [q.id, q]));
+    const questions = parsed.questionIds
+      .map((id) => byId.get(id))
+      .filter((q): q is UcatBankQuestion => Boolean(q));
+    if (questions.length === 0) return null;
+    return { ...parsed, questions };
+  } catch {
+    return null;
+  }
+}
+
+function clearSessionDraft(): void {
+  try {
+    sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 interface UcatPracticeSuiteProps {
   extraTime25: boolean;
   onSaveAttempt: (attempt: GenericAttempt) => void;
@@ -197,16 +240,69 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
   const [countChoice, setCountChoice] = useState<5 | 10 | 20>(10);
   const [timedMode, setTimedMode] = useState(true);
 
-  const [session, setSession] = useState<ActiveSession | null>(null);
-  const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, UcatUserAnswer>>({});
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
-  const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [qSeconds, setQSeconds] = useState<Record<string, number>>({});
-  const [secondsLeft, setSecondsLeft] = useState(0);
+  const initialDraft = useMemo(() => loadSessionDraft(), []);
+
+  const [session, setSession] = useState<ActiveSession | null>(() =>
+    initialDraft
+      ? {
+          label: initialDraft.label,
+          kind: initialDraft.kind,
+          timed: initialDraft.timed,
+          extraTime25: initialDraft.extraTime25,
+          questions: initialDraft.questions,
+          totalSeconds: initialDraft.totalSeconds,
+        }
+      : null
+  );
+  const [idx, setIdx] = useState(() =>
+    initialDraft ? Math.min(initialDraft.idx, initialDraft.questions.length - 1) : 0
+  );
+  const [answers, setAnswers] = useState<Record<string, UcatUserAnswer>>(
+    () => initialDraft?.answers ?? {}
+  );
+  const [checked, setChecked] = useState<Record<string, boolean>>(
+    () => initialDraft?.checked ?? {}
+  );
+  const [flagged, setFlagged] = useState<Record<string, boolean>>(
+    () => initialDraft?.flagged ?? {}
+  );
+  const [reasons, setReasons] = useState<Record<string, string>>(
+    () => initialDraft?.reasons ?? {}
+  );
+  const [qSeconds, setQSeconds] = useState<Record<string, number>>(
+    () => initialDraft?.qSeconds ?? {}
+  );
+  const [secondsLeft, setSecondsLeft] = useState(() => initialDraft?.secondsLeft ?? 0);
   const [finished, setFinished] = useState(false);
   const [showCalc, setShowCalc] = useState(false);
+
+  // Persist unfinished session across tab/mode unmounts
+  useEffect(() => {
+    if (!session || finished) {
+      clearSessionDraft();
+      return;
+    }
+    try {
+      const draft: SavedSessionDraft = {
+        label: session.label,
+        kind: session.kind,
+        timed: session.timed,
+        extraTime25: session.extraTime25,
+        questionIds: session.questions.map((q) => q.id),
+        totalSeconds: session.totalSeconds,
+        idx,
+        answers,
+        checked,
+        flagged,
+        reasons,
+        qSeconds,
+        secondsLeft,
+      };
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(draft));
+    } catch {
+      // ignore
+    }
+  }, [session, finished, idx, answers, checked, flagged, reasons, qSeconds, secondsLeft]);
 
   const qStartRef = useRef<number>(Date.now());
   const today = useMemo(() => todayKey(), []);
