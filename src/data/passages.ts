@@ -1,5 +1,7 @@
 import { LnatPassage } from '../types';
 import { EXTRA_PASSAGES, FULL_MOCK_PASSAGES } from './passagesExtra';
+import { NEW_MOCK_PASSAGES } from './lnatPapers';
+import { LNAT_ESSAY_PAPERS } from './lnatEssayPapers';
 
 const CORE_PASSAGES: LnatPassage[] = [
   {
@@ -936,8 +938,29 @@ const CORE_PASSAGES: LnatPassage[] = [
   }
 ];
 
-export { FULL_MOCK_PASSAGES };
+export const LNAT_MOCKS = [
+  {
+    id: 'close-reading',
+    title: 'Close Reading',
+    label: 'Full LNAT Mock: Close Reading (42 Qs)',
+    passages: NEW_MOCK_PASSAGES,
+    essay: LNAT_ESSAY_PAPERS[1],
+    description: 'A new paper with four choices per question, from a case comment to a radio review.',
+  },
+  {
+    id: 'mixed-genres',
+    title: 'Mixed Genres',
+    label: 'Full LNAT Mock: Mixed Genres (42 Qs)',
+    passages: FULL_MOCK_PASSAGES,
+    essay: LNAT_ESSAY_PAPERS[0],
+    description: 'The original mixed-genre paper, with five-choice questions in the older practice-paper style.',
+  },
+];
 
-export const PASSAGES: LnatPassage[] = [...CORE_PASSAGES, ...EXTRA_PASSAGES, ...FULL_MOCK_PASSAGES];
+export type LnatMock = (typeof LNAT_MOCKS)[number];
+
+export const PASSAGES: LnatPassage[] = [
+  ...CORE_PASSAGES, ...EXTRA_PASSAGES, ...FULL_MOCK_PASSAGES, ...NEW_MOCK_PASSAGES,
+];
 
 export const ALL_QUESTIONS = PASSAGES.flatMap((p) => p.questions);

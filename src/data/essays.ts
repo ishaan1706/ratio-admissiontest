@@ -1,4 +1,5 @@
 import { EssaySet } from '../types';
+import { LNAT_ESSAY_PAPERS } from './lnatEssayPapers';
 
 export const ESSAY_SETS: EssaySet[] = [
   {
@@ -445,7 +446,8 @@ export const ESSAY_SETS: EssaySet[] = [
         }
       }
     ]
-  }
+  },
+  ...LNAT_ESSAY_PAPERS,
 ];
 
 export const ESSAY_RUBRIC = [

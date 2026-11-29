@@ -109,4 +109,5 @@ export interface ActiveExamConfig {
   timeLimitSeconds: number;
   passageIds: string[];
   skillFilter?: LnatSkill;
+  questionIds?: string[];
 }

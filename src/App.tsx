@@ -8,7 +8,7 @@ import {
   SectionAAttempt,
   SectionBEssayRecord,
 } from './types';
-import { ALL_QUESTIONS, FULL_MOCK_PASSAGES, PASSAGES } from './data/passages';
+import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from './data/passages';
 import { TEST_BY_ID, TestId } from './data/allTests';
 import { fetchAttempts, fetchEssays, saveAttempt, saveEssay } from './lib/api';
 import {
@@ -28,6 +28,7 @@ import { ExamSimulator } from './components/ExamSimulator';
 import { ResultsView } from './components/ResultsView';
 import { EssayStudio } from './components/EssayStudio';
 import { LnatRevisionLab } from './components/LnatRevisionLab';
+import { LnatMockEssay } from './components/LnatMockEssay';
 import { ProgressView } from './components/ProgressView';
 import { AccountModal } from './components/AccountModal';
 import { PaywallModal } from './components/PaywallModal';
@@ -68,7 +69,7 @@ function getInitialTheme(): 'light' | 'dark' {
 
 type SubTab = 'practice' | 'resources' | 'progress';
 
-const FULL_MOCK_LABEL = 'Full LNAT Mock: Mixed Genres (42 Qs)';
+const MISTAKE_DRILL_LABEL = 'LNAT Mistake Retry';
 
 export const App: React.FC = () => {
   const [onWelcome, setOnWelcome] = useState(true);
@@ -77,7 +78,12 @@ export const App: React.FC = () => {
   const [lnatSection, setLnatSection] = useState<'A' | 'B' | 'lab'>('A');
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => getInitialTheme());
-  const [activeExam, setActiveExam] = useState<ActiveExamConfig | null>(null);
+  const [activeExam, setActiveExam] = useState<(ActiveExamConfig & { mock?: LnatMock }) | null>(null);
+  const [mockWriting, setMockWriting] = useState<{
+    mock: LnatMock;
+    attempt: SectionAAttempt;
+    questions: LnatQuestion[];
+  } | null>(null);
   const [lastAttempt, setLastAttempt] = useState<SectionAAttempt | null>(null);
   const [lastQuestions, setLastQuestions] = useState<LnatQuestion[]>([]);
   const [attempts, setAttempts] = useState<SectionAAttempt[]>([]);
@@ -135,7 +141,7 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleStartExam = (config: ActiveExamConfig) => {
+  const handleStartExam = (config: ActiveExamConfig & { mock?: LnatMock }) => {
     setActiveTest('lnat');
     setOnWelcome(false);
     setActiveExam(config);
@@ -161,12 +167,13 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleStartFullMock = () => {
+  const handleStartFullMock = (mock: LnatMock) => {
     handleStartExam({
       mode: 'mock',
-      label: FULL_MOCK_LABEL,
+      label: mock.label,
       timeLimitSeconds: 95 * 60,
-      passageIds: FULL_MOCK_PASSAGES.map((p) => p.id),
+      passageIds: mock.passages.map((p) => p.id),
+      mock,
     });
   };
 
@@ -193,10 +200,30 @@ export const App: React.FC = () => {
     });
   };
 
+  const latestAttempt = attempts.find((attempt) => attempt.label !== MISTAKE_DRILL_LABEL);
+  const missedQuestions = latestAttempt ? ALL_QUESTIONS.filter((question) => {
+    const answer = latestAttempt.answers[question.id];
+    return answer != null && answer !== question.correctLetter;
+  }) : [];
+
+  const handleRetryMistakes = () => {
+    handleStartExam({
+      mode: 'drill',
+      label: MISTAKE_DRILL_LABEL,
+      timeLimitSeconds: Math.max(8, missedQuestions.length * 3) * 60,
+      passageIds: [...new Set(missedQuestions.map((question) => question.passageId))],
+      questionIds: missedQuestions.map((question) => question.id),
+    });
+  };
+
   const handleCompleteExam = async (attempt: SectionAAttempt, questions: LnatQuestion[]) => {
     setActiveExam(null);
-    setLastAttempt(attempt);
-    setLastQuestions(questions);
+    if (activeExam?.mock) {
+      setMockWriting({ mock: activeExam.mock, attempt, questions });
+    } else {
+      setLastAttempt(attempt);
+      setLastQuestions(questions);
+    }
     setAttempts((prev) => [attempt, ...prev]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await saveAttempt(attempt);
@@ -205,6 +232,15 @@ export const App: React.FC = () => {
   const handleSaveEssay = async (record: SectionBEssayRecord) => {
     setEssays((prev) => [record, ...prev]);
     await saveEssay(record);
+  };
+
+  const handleCompleteMock = (essay?: SectionBEssayRecord) => {
+    if (!mockWriting) return;
+    if (essay) void handleSaveEssay(essay);
+    setLastAttempt(mockWriting.attempt);
+    setLastQuestions(mockWriting.questions);
+    setMockWriting(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSaveGenericAttempt = (attempt: GenericAttempt) => {
@@ -268,7 +304,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
-      {!activeExam && (
+      {!activeExam && !mockWriting && (
         <Navbar
           activeTest={activeTest}
           onSelectTest={handleSelectTest}
@@ -287,7 +323,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Clean 3-tab subbar inside every test */}
-      {!activeExam && !lastAttempt && (
+      {!activeExam && !mockWriting && !lastAttempt && (
         <div className="border-b border-[var(--rule)] bg-[var(--bg)] no-print">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
             <div className="flex items-center gap-6">
@@ -335,7 +371,10 @@ export const App: React.FC = () => {
             config={activeExam}
             onExit={() => setActiveExam(null)}
             onComplete={handleCompleteExam}
+            nextSection={Boolean(activeExam.mock)}
           />
+        ) : mockWriting ? (
+          <LnatMockEssay paper={mockWriting.mock.essay} onComplete={handleCompleteMock} />
         ) : lastAttempt ? (
           <ResultsView
             attempt={lastAttempt}
@@ -390,6 +429,8 @@ export const App: React.FC = () => {
                     onStartFullMock={handleStartFullMock}
                     onStartPassage={handleStartPassage}
                     onStartSkill={handleStartSkill}
+                    missedCount={missedQuestions.length}
+                    onRetryMistakes={handleRetryMistakes}
                   />
                 ) : lnatSection === 'B' ? (
                   <EssayStudio onSaveEssay={handleSaveEssay} savedEssays={essays} />
@@ -406,14 +447,14 @@ export const App: React.FC = () => {
                 attempts={attempts}
                 essays={essays}
                 onInspectAttempt={(attempt) => {
+                  const mock = LNAT_MOCKS.find((paper) => paper.label === attempt.label);
                   const answeredIds = new Set(Object.keys(attempt.answers));
                   const qs = ALL_QUESTIONS.filter((q) => answeredIds.has(q.id));
                   setLastAttempt(attempt);
                   setLastQuestions(
-                    qs.length > 0
-                      ? qs
-                      : attempt.label === FULL_MOCK_LABEL
-                        ? FULL_MOCK_PASSAGES.flatMap((p) => p.questions)
+                    mock ? mock.passages.flatMap((p) => p.questions)
+                      : qs.length > 0 || attempt.label === MISTAKE_DRILL_LABEL
+                        ? qs
                         : ALL_QUESTIONS.slice(0, attempt.total)
                   );
                 }}
@@ -498,7 +539,7 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {!activeExam && (
+      {!activeExam && !mockWriting && (
         <footer className="border-t border-[var(--rule)] py-6 px-4 sm:px-6 text-xs text-[var(--text-muted)] no-print">
           <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
