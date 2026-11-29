@@ -193,6 +193,17 @@ test('GitHub Pages sign-in restores history for the same normalized email only',
   for (const [, read, , record] of historyCases) assert.deepEqual(await api[read](restored.id), [record]);
 });
 
+test('an active essay draft resets when leaving an account, not when a guest signs in', async () => {
+  const { isLeavingAccount } = await vite.ssrLoadModule('/src/lib/account.ts');
+  const alice = { id: 'alice' };
+  const bob = { id: 'bob' };
+  assert.equal(isLeavingAccount(undefined, alice), false);
+  assert.equal(isLeavingAccount(null, alice), false);
+  assert.equal(isLeavingAccount(alice, { ...alice }), false);
+  assert.equal(isLeavingAccount(alice, null), true);
+  assert.equal(isLeavingAccount(alice, bob), true);
+});
+
 test('Express restricts LNAT reads and writes to the session account and ignores unowned legacy records', { timeout: 10000 }, async () => {
   const folder = await mkdtemp(join(tmpdir(), 'ratio-history-test-'));
   const listener = createPortServer().listen(0, '127.0.0.1');

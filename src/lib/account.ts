@@ -114,6 +114,10 @@ export function userEntitlements(user: RatioUser | null): string[] {
   return normalizeEntitlements(user.unlockedTests);
 }
 
+export function isLeavingAccount(previous: RatioUser | null | undefined, next: RatioUser | null): boolean {
+  return previous != null && previous.id !== next?.id;
+}
+
 export async function fetchSession(): Promise<{
   user: RatioUser | null;
   stripeConfigured: boolean;

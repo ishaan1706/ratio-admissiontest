@@ -17,6 +17,7 @@ import {
   getLocalEntitlements,
   hasTestAccess,
   isBundleUnlocked,
+  isLeavingAccount,
   mergeEntitlements,
   setLocalEntitlements,
   userEntitlements,
@@ -101,6 +102,7 @@ export const App: React.FC = () => {
 
   // Commercial state: Account, per-test entitlements, Stripe readiness, Legal modals
   const [sessionUser, setSessionUser] = useState<RatioUser | null>();
+  const [essayStudioKey, setEssayStudioKey] = useState(0);
   const [unlockedTests, setUnlockedTests] = useState<string[]>(() => getLocalEntitlements());
   const [stripeConfigured, setStripeConfigured] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -286,6 +288,7 @@ export const App: React.FC = () => {
         user={user}
         unlockedTests={unlockedTests}
         onAuthChange={(u) => {
+          if (isLeavingAccount(sessionUser, u)) setEssayStudioKey((key) => key + 1);
           setSessionUser(u);
           if ((u?.id ?? null) !== historyOwner) {
             setLnatHistory(EMPTY_LNAT_HISTORY);
@@ -470,7 +473,7 @@ export const App: React.FC = () => {
                     onRetryMistakes={handleRetryMistakes}
                   />
                 ) : lnatSection === 'B' ? (
-                  <EssayStudio key={historyOwner ?? ''} onSaveEssay={handleSaveEssay} savedEssays={essays} />
+                  <EssayStudio key={essayStudioKey} onSaveEssay={handleSaveEssay} savedEssays={essays} />
                 ) : (
                   <LnatRevisionLab />
                 )}
