@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowUpRight, Clock, Layers, Target, Zap } from 'lucide-react';
-import { PASSAGES } from '../data/passages';
+import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from '../data/passages';
 import { LnatPassage, LnatSkill, SectionAAttempt } from '../types';
 
 interface PracticeHubProps {
   onStartDiagnostic: () => void;
   onStartHalfMock: () => void;
-  onStartFullMock: () => void;
+  onStartFullMock: (mock: LnatMock) => void;
   onStartPassage: (passage: LnatPassage) => void;
   onStartSkill: (skill: LnatSkill) => void;
   attempts: SectionAAttempt[];
+  missedCount: number;
+  onRetryMistakes: () => void;
 }
 
 const SKILLS: { tag: LnatSkill; desc: string }[] = [
@@ -27,7 +29,15 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
   onStartPassage,
   onStartSkill,
   attempts,
+  missedCount,
+  onRetryMistakes,
 }) => {
+  const [unseenOnly, setUnseenOnly] = useState(false);
+  const seenQuestions = new Set(attempts.flatMap((attempt) => Object.keys(attempt.answers)));
+  const visiblePassages = unseenOnly
+    ? PASSAGES.filter((passage) => passage.questions.every((question) => !seenQuestions.has(question.id)))
+    : PASSAGES;
+
   const bestForLabel = (label: string) => {
     const matching = attempts.filter((a) => a.label === label);
     if (matching.length === 0) return null;
@@ -48,31 +58,53 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
         </p>
       </section>
 
-      {/* Timed Modes — Ruled 3-Column Strip */}
+      <section className="studio-section">
+        <div className="border-b border-[var(--rule)] pb-4">
+          <div className="studio-kicker">Sections A + B · 135 min</div>
+          <h2 className="font-display text-4xl text-[var(--ink)] mt-1">Full LNAT Mocks</h2>
+          <p className="font-serif-passage text-sm text-[var(--text-muted)] mt-2">
+            95 minutes for 42 questions across 12 passages, then 40 minutes to write one of three essays.
+          </p>
+        </div>
+        {LNAT_MOCKS.map((mock) => (
+          <button
+            key={mock.id}
+            type="button"
+            onClick={() => onStartFullMock(mock)}
+            className="studio-row w-full py-5 flex items-center justify-between gap-5 text-left cursor-pointer"
+          >
+            <div>
+              <h3 className="studio-row-title font-display text-2xl text-[var(--ink)]">{mock.title}</h3>
+              <p className="font-serif-passage text-sm text-[var(--text-muted)] mt-1">{mock.description}</p>
+            </div>
+            <ArrowUpRight className="w-5 h-5 text-[var(--ink)] studio-row-arrow shrink-0" />
+          </button>
+        ))}
+      </section>
+
       <section className="border-t border-[var(--ink)] border-b border-b-[var(--rule)] grid md:grid-cols-3">
         <button
           type="button"
-          onClick={onStartFullMock}
-          className="py-7 md:pr-7 text-left group cursor-pointer flex flex-col justify-between gap-4"
+          onClick={onRetryMistakes}
+          disabled={missedCount === 0}
+          className="py-7 md:pr-7 text-left group cursor-pointer disabled:cursor-default flex flex-col justify-between gap-4"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="studio-kicker text-[var(--accent)] inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                Full Mock · 95 min
+              <span className="studio-kicker inline-flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5" /> Review · Section A
               </span>
-              <ArrowUpRight className="w-5 h-5 text-[var(--ink)] studio-row-arrow" />
+              {missedCount > 0 && <ArrowUpRight className="w-5 h-5 text-[var(--ink)] studio-row-arrow" />}
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors mt-2">
-              Full 12-Passage LNAT Mock
-            </h2>
+            <h2 className="font-display text-2xl sm:text-3xl text-[var(--ink)] mt-2">Retry Your Mistakes</h2>
             <p className="font-serif-passage text-sm text-[var(--text-muted)] mt-2 leading-relaxed">
-              Exact official Pearson VUE length: 12 passages and 42 five-option MCQs
-              under 95-minute exam timing with Review Screen.
+              {missedCount > 0
+                ? 'Try the questions you answered incorrectly in your latest sitting, with their original passages.'
+                : 'Questions you answer incorrectly in your latest sitting will appear here.'}
             </p>
           </div>
           <div className="studio-kicker text-[10px]">
-            Official length · 95:00 timer · 42 MCQs
+            {missedCount} to retry
           </div>
         </button>
 
@@ -138,13 +170,22 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
               Individual Passage Drills
             </h2>
           </div>
-          <span className="studio-kicker hidden sm:inline">
-            {PASSAGES.length} passages · {PASSAGES.reduce((n, p) => n + p.questions.length, 0)} MCQs
-          </span>
+          <div className="flex flex-col items-end gap-2">
+            <span className="studio-kicker hidden sm:inline">
+              {PASSAGES.length} passages · {ALL_QUESTIONS.length} MCQs
+            </span>
+            <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <input type="checkbox" checked={unseenOnly} onChange={(event) => setUnseenOnly(event.target.checked)} />
+              Not yet practised
+            </label>
+          </div>
         </div>
 
         <div>
-          {PASSAGES.map((passage, idx) => {
+          {visiblePassages.length === 0 && (
+            <p className="py-5 text-sm text-[var(--text-muted)]">You’ve answered a question in every passage.</p>
+          )}
+          {visiblePassages.map((passage, idx) => {
             const best = bestForLabel(passage.title);
             return (
               <button
@@ -204,7 +245,7 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
 
         <div>
           {SKILLS.map((s, idx) => {
-            const count = PASSAGES.flatMap((p) => p.questions).filter(
+            const count = ALL_QUESTIONS.filter(
               (q) => q.skill === s.tag
             ).length;
             return (

@@ -41,6 +41,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
   if (!open) return null;
 
+  const handleClose = () => {
+    setPassword('');
+    onClose();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -56,20 +61,20 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     }
     if (res.user) {
       onAuthChange(res.user);
-      onClose();
+      handleClose();
     }
   };
 
   const handleLogout = async () => {
     await logoutAccount();
     onAuthChange(null);
-    onClose();
+    handleClose();
   };
 
   return (
     <div
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111114] text-[#F4F4F5] p-6 shadow-2xl space-y-5"
@@ -81,7 +86,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           </h3>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer"
             aria-label="Close"
           >
@@ -111,7 +116,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onClose();
+                  handleClose();
                   onOpenUpgrade();
                 }}
                 className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#09090B] text-xs font-semibold transition-colors cursor-pointer"
@@ -124,7 +129,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
             <button
               type="button"
-              onClick={exportAllProgressJson}
+              onClick={() => exportAllProgressJson(user.id)}
               className="w-full py-2.5 rounded-xl border border-white/10 hover:border-white/25 text-xs text-zinc-200 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Export Progress Backup (.json)

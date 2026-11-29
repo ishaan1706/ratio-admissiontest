@@ -8,6 +8,7 @@ import {
   User,
 } from 'lucide-react';
 import { ADMISSIONS_TESTS, TestId } from '../data/allTests';
+import { ESSAY_SETS } from '../data/essays';
 
 interface LandingViewProps {
   user: { name: string; email?: string } | null;
@@ -32,7 +33,7 @@ const EXAM_STATS: Record<
   lnat: {
     index: '01',
     mocks: '2 Full Mocks (84 MCQs)',
-    extras: '8 Essay Sets · Flaw & Assumption Drills',
+    extras: `${ESSAY_SETS.length} Essay Sets · Flaw & Assumption Drills`,
     interfaceLabel: 'Pearson VUE split-screen',
     universities: 'Oxford · UCL · LSE · KCL · Bristol',
     subject: 'Law',

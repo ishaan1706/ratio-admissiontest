@@ -78,7 +78,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({ savedEssays, onSaveEss
       .map((p) => p.trim())
       .filter(Boolean);
     const hasCounter = COUNTER_MARKERS.test(essayText);
-    const inSweetSpot = wordCount >= 500 && wordCount <= 650;
+    const inSweetSpot = wordCount >= 500 && wordCount <= 600;
     const overMax = wordCount > 750;
     return {
       paragraphCount: paragraphs.length,
@@ -140,8 +140,15 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({ savedEssays, onSaveEss
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-[var(--emerald-soft)] text-[var(--emerald)] text-xs font-medium shrink-0">
             <Sparkles className="w-3.5 h-3.5" />
-            All 3 paper sets unlocked
+            {ESSAY_SETS.length} paper sets · {ESSAY_SETS.length * 3} prompts
           </div>
+        </div>
+
+        <div className="border-y border-[var(--border)] py-4 text-sm leading-relaxed text-[var(--text-muted)]">
+          <strong className="text-[var(--text)]">A 40-minute routine:</strong> Spend 5 minutes choosing a
+          prompt, writing your answer in one sentence, and noting your two strongest reasons and the
+          strongest objection. Draft for 30 minutes, then use the final 5 to check that your conclusion
+          answers the question you were actually asked.
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -201,33 +208,24 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({ savedEssays, onSaveEss
             <h2 className="font-semibold text-base text-[var(--text)]">Recent Saved Essays</h2>
             <div className="divide-y divide-[var(--border)] rounded-[12px] border border-[var(--border)] bg-[var(--surface)]">
               {savedEssays.slice(0, 5).map((e) => {
-                const avgRubric =
-                  Object.values(e.rubric_scores).reduce((a, b) => a + b, 0) /
-                  Math.max(1, Object.values(e.rubric_scores).length);
+                const scores = Object.values(e.rubric_scores);
+                const avgRubric = scores.reduce((a, b) => a + b, 0) / scores.length;
                 return (
-                  <div
-                    key={e.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                  >
-                    <div className="space-y-0.5">
-                      <div className="text-sm font-medium text-[var(--text)]">{e.prompt_text}</div>
-                      <div className="text-xs text-[var(--text-muted)]">
+                  <details key={e.id} className="p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-[var(--text)]">{e.prompt_text}</summary>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
+                      <span>
                         {e.set_title} ·{' '}
                         {new Date(e.created_at).toLocaleDateString('en-GB', {
                           day: 'numeric',
                           month: 'short',
                         })}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs font-mono-tabular shrink-0">
-                      <span className="px-2 py-1 rounded bg-[var(--bg)] border border-[var(--border)] text-[var(--text)]">
-                        {e.word_count} words
                       </span>
-                      <span className="px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">
-                        Rubric {avgRubric.toFixed(1)}/5
-                      </span>
+                      <span>{e.word_count} words</span>
+                      <span>{scores.length ? `Rubric ${avgRubric.toFixed(1)}/5` : 'Not self-assessed'}</span>
                     </div>
-                  </div>
+                    <p className="mt-3 whitespace-pre-wrap text-sm text-[var(--text)]">{e.essay_text}</p>
+                  </details>
                 );
               })}
             </div>

@@ -24,6 +24,7 @@ import { PASSAGES } from '../data/passages';
 import { getProjectedLnatScore } from '../data/benchmarks';
 
 interface ExamSimulatorProps {
+  nextSection?: boolean;
   config: ActiveExamConfig;
   onExit: () => void;
   onComplete: (attempt: SectionAAttempt, questions: LnatQuestion[]) => void;
@@ -51,8 +52,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   config,
   onExit,
   onComplete,
+  nextSection,
 }) => {
   const slots: QuestionSlot[] = useMemo(() => {
+    const selectedIds = config.questionIds ? new Set(config.questionIds) : null;
     const selectedPassages = config.passageIds
       .map((id) => PASSAGES.find((p) => p.id === id))
       .filter((p): p is LnatPassage => Boolean(p));
@@ -60,7 +63,8 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
     const result: QuestionSlot[] = [];
     for (const passage of selectedPassages) {
       for (const question of passage.questions) {
-        if (!config.skillFilter || question.skill === config.skillFilter) {
+        if ((!config.skillFilter || question.skill === config.skillFilter) &&
+            (!selectedIds || selectedIds.has(question.id))) {
           result.push({ passage, question });
         }
       }
@@ -146,10 +150,11 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
       if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
 
       const key = e.key.toUpperCase();
-      if (['A', 'B', 'C', 'D', 'E'].includes(key)) {
+      const option = currentSlot.question.options.find(({ letter }) => letter === key);
+      if (option) {
         setAnswers((prev) => ({
           ...prev,
-          [currentSlot.question.id]: key as 'A' | 'B' | 'C' | 'D' | 'E',
+          [currentSlot.question.id]: option.letter,
         }));
       } else if (key === 'F') {
         setFlagged((prev) => ({
@@ -306,7 +311,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                 onClick={handleSubmit}
                 className="px-5 py-2 rounded-[8px] bg-[var(--primary-action)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                End Review &amp; Score <CheckCircle2 className="w-4 h-4" />
+                {nextSection ? 'End Section A & Continue' : 'End Review & Score'} <CheckCircle2 className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -591,7 +596,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             </div>
 
             <p className="text-[11px] text-[var(--text-muted)]">
-              Shortcuts: <kbd className="font-mono-tabular px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">A</kbd>–<kbd className="font-mono-tabular px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">E</kbd> answer · <kbd className="font-mono-tabular px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">F</kbd> flag · right-click to cross out.
+              Shortcuts: <kbd className="font-mono-tabular px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">A</kbd>–<kbd className="font-mono-tabular px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">{question.options.at(-1)?.letter}</kbd> answer · <kbd className="font-mono-tabular px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)]">F</kbd> flag · right-click to cross out.
             </p>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { canExportLnatHistoryKey, hasLocalLnatHistory } from './api';
+
 export type EntitlementPlan = 'free' | 'single' | 'bundle' | 'pro';
 
 export interface RatioUser {
@@ -72,10 +74,89 @@ export function getLocalUser(): RatioUser | null {
   }
 }
 
+function localAccountKey(email: string): string {
+  return `ratio-local-account:${encodeURIComponent(email.trim().toLowerCase())}`;
+}
+
+interface LocalCredentials {
+  id: string;
+  salt: string;
+  hash: string;
+}
+
+async function hashLocalPassword(password: string, salt: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits({
+    name: 'PBKDF2',
+    hash: 'SHA-256',
+    salt: Uint8Array.from(atob(salt), (char) => char.charCodeAt(0)),
+    iterations: 600_000,
+  }, key, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+
+async function authenticateLocalAccount(
+  email: string,
+  password: string,
+  name?: string
+): Promise<{ user?: RatioUser; error?: string }> {
+  const registering = name !== undefined;
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail.includes('@') || password.length < 6) {
+    return { error: 'Enter a valid email and a password of at least 6 characters.' };
+  }
+
+  try {
+    const key = localAccountKey(cleanEmail);
+    const saved = localStorage.getItem(key) ?? null;
+    const legacyId = saved && /^local-\d+$/.test(saved) ? saved : null;
+    const credentials: LocalCredentials | null = saved && !legacyId ? JSON.parse(saved) : null;
+    const active = getLocalUser();
+    const activeId = active && localAccountKey(active.email) === key &&
+      (active.id === key || /^local-\d+$/.test(active.id)) ? active.id : null;
+    const exists = saved !== null || activeId !== null || hasLocalLnatHistory(key);
+    if (registering && exists) return { error: 'This email already has an account on this browser. Sign in instead.' };
+    const invalidLogin = { error: 'Incorrect email or password.' };
+    if (!registering && !exists) return invalidLogin;
+
+    const id = credentials?.id ?? legacyId ?? activeId ?? key;
+    if (credentials) {
+      if (await hashLocalPassword(password, credentials.salt) !== credentials.hash) return invalidLogin;
+    } else {
+      const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      const hash = await hashLocalPassword(password, salt);
+      if ((localStorage.getItem(key) ?? null) !== saved) return { error: 'Local account changed. Try again.' };
+      localStorage.setItem(key, JSON.stringify({ id, salt, hash }));
+    }
+
+    const unlockedTests = getLocalEntitlements();
+    const local: RatioUser = {
+      id,
+      email: cleanEmail,
+      name: name?.trim() || cleanEmail.split('@')[0] || 'Student',
+      plan: unlockedTests.includes('all') ? 'bundle' : unlockedTests.length > 0 ? 'single' : 'free',
+      unlockedTests,
+    };
+    setLocalUser(local);
+    return { user: local };
+  } catch {
+    return { error: 'Local accounts require browser storage and a secure connection.' };
+  }
+}
+
 export function setLocalUser(user: RatioUser | null): void {
   try {
     if (user) localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(user));
-    else localStorage.removeItem(LOCAL_USER_KEY);
+    else {
+      const previous = getLocalUser();
+      localStorage.removeItem(LOCAL_USER_KEY);
+      if (previous && /^local-\d+$/.test(previous.id)) {
+        const key = localAccountKey(previous.email);
+        if (localStorage.getItem(key) == null) localStorage.setItem(key, previous.id);
+      }
+    }
   } catch {
     // ignore
   }
@@ -85,6 +166,10 @@ export function userEntitlements(user: RatioUser | null): string[] {
   if (!user) return [];
   if (user.plan === 'pro' || user.plan === 'bundle') return ['all'];
   return normalizeEntitlements(user.unlockedTests);
+}
+
+export function isLeavingAccount(previous: RatioUser | null | undefined, next: RatioUser | null): boolean {
+  return previous != null && previous.id !== next?.id;
 }
 
 export async function fetchSession(): Promise<{
@@ -131,16 +216,7 @@ export async function loginAccount(
     }
     return { user: data.user };
   } catch {
-    const unlockedTests = getLocalEntitlements();
-    const local: RatioUser = {
-      id: `local-${Date.now()}`,
-      email,
-      name: email.split('@')[0] || 'Student',
-      plan: unlockedTests.includes('all') ? 'bundle' : unlockedTests.length > 0 ? 'single' : 'free',
-      unlockedTests,
-    };
-    setLocalUser(local);
-    return { user: local };
+    return authenticateLocalAccount(email, password);
   }
 }
 
@@ -161,16 +237,7 @@ export async function registerAccount(
     setLocalUser(data.user);
     return { user: data.user };
   } catch {
-    const unlockedTests = getLocalEntitlements();
-    const local: RatioUser = {
-      id: `local-${Date.now()}`,
-      email,
-      name: name.trim() || email.split('@')[0] || 'Student',
-      plan: unlockedTests.includes('all') ? 'bundle' : unlockedTests.length > 0 ? 'single' : 'free',
-      unlockedTests,
-    };
-    setLocalUser(local);
-    return { user: local };
+    return authenticateLocalAccount(email, password, name);
   }
 }
 
@@ -257,12 +324,12 @@ export async function redeemAccessCode(
   }
 }
 
-export function exportAllProgressJson(): void {
+export function exportAllProgressJson(owner: string): void {
   const dump: Record<string, string | null> = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith('ratio_')) {
+      if (k && k.startsWith('ratio_') && canExportLnatHistoryKey(k, owner)) {
         dump[k] = localStorage.getItem(k);
       }
     }
