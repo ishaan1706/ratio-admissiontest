@@ -150,26 +150,44 @@ export const UcatBasicCalculator: React.FC<UcatBasicCalculatorProps> = ({
       ) {
         return;
       }
+      const blurFocusedTrigger = () => {
+        if (
+          target &&
+          (target.tagName === 'BUTTON' ||
+            target.tagName === 'A' ||
+            target.getAttribute('role') === 'button' ||
+            target.getAttribute('role') === 'link')
+        ) {
+          target.blur();
+        }
+      };
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
+        blurFocusedTrigger();
         pressDigit(e.key);
       } else if (e.key === '.') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressDigit('.');
       } else if (e.key === '+') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressOp('+');
       } else if (e.key === '-') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressOp('-');
       } else if (e.key === '*' || e.key === 'x' || e.key === 'X') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressOp('×');
       } else if (e.key === '/') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressOp('÷');
       } else if (e.key === '=' || e.code === 'NumpadEnter') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressEq();
       } else if (e.key === 'Enter') {
         const isInteractiveControl =
@@ -183,9 +201,11 @@ export const UcatBasicCalculator: React.FC<UcatBasicCalculatorProps> = ({
         pressEq();
       } else if (e.key === 'Backspace') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressBackspace();
       } else if (e.key === 'Delete' || e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
         e.preventDefault();
+        blurFocusedTrigger();
         pressClear();
       }
     };
