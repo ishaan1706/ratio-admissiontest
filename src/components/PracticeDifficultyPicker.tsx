@@ -20,7 +20,9 @@ export function PracticeDifficultyPicker({ value, onChange }: PracticeDifficulty
             type="button"
             aria-label={level === 'all' ? 'All levels' : `Level ${level}`}
             aria-pressed={value === level}
-            onClick={() => onChange(level)}
+            onClick={() => {
+              if (level !== value) onChange(level);
+            }}
             className={`min-w-9 px-2.5 py-1.5 border text-xs font-mono-tabular cursor-pointer ${
               value === level
                 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'

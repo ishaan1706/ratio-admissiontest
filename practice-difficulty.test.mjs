@@ -72,6 +72,17 @@ test('difficulty picker exposes all levels and exactly one pressed button', asyn
   }
 });
 
+test('reselecting the active level does not reset the current question', async () => {
+  const { PracticeDifficultyPicker } = await vite.ssrLoadModule('/src/components/PracticeDifficultyPicker.tsx');
+  const changes = [];
+  const picker = PracticeDifficultyPicker({ value: 5, onChange: (level) => changes.push(level) });
+  const buttons = picker.props.children[1].props.children;
+  buttons.find((button) => button.props['aria-label'] === 'Level 5').props.onClick();
+  assert.deepEqual(changes, []);
+  buttons.find((button) => button.props['aria-label'] === 'Level 4').props.onClick();
+  assert.deepEqual(changes, [4]);
+});
+
 test('TMUA adaptive prioritization does not widen a requested difficulty', async () => {
   const { TMUA_DRILL_PACK } = await vite.ssrLoadModule('/src/data/packs/tmua-practice/index.ts');
   const { selectQuestions, readHistory } = await vite.ssrLoadModule('/src/data/packs/tmua-practice/tmua_practice.mjs');
