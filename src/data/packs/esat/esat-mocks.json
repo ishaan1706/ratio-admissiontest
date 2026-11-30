@@ -3843,11 +3843,11 @@
       {
        "topic": "MM1.4",
        "difficulty": 1,
-       "stem": "The polynomial f(x) = x³ − 2x² + ax + 6 has (x − 3) as a factor.\n\nWhat is the value of a?",
+       "stem": "A polynomial P has a factor x + 2 and remainder 7 when divided by x − 2. Which value does P(x) + 3 take at x = −2?",
        "options": [
         {
          "label": "A",
-         "text": "−5"
+         "text": "2"
         },
         {
          "label": "B",
@@ -3855,164 +3855,164 @@
         },
         {
          "label": "C",
-         "text": "−1"
-        },
-        {
-         "label": "D",
-         "text": "1"
-        },
-        {
-         "label": "E",
          "text": "3"
         },
         {
+         "label": "D",
+         "text": "0"
+        },
+        {
+         "label": "E",
+         "text": "10"
+        },
+        {
          "label": "F",
-         "text": "5"
+         "text": "7"
         }
        ],
-       "answer": "A",
-       "explanation": "Factor theorem: f(3) = 27 − 18 + 3a + 6 = 0, so 3a = −15 and a = −5.",
-       "id": "esat-a-m2-01",
+       "answer": "C",
+       "explanation": "The factor gives P(−2) = 0, so the stated expression equals 3.",
+       "id": "esat-a-m2-01-v2",
        "number": 1
       },
       {
        "topic": "MM2.3",
        "difficulty": 1,
-       "stem": "An arithmetic sequence has first term 3 and common difference 4.\n\nWhat is the sum of its first 20 terms?",
+       "stem": "The second, third and fourth terms of an arithmetic sequence add to 24. What does the sum of the first five terms equal?",
        "options": [
         {
          "label": "A",
-         "text": "760"
+         "text": "48"
         },
         {
          "label": "B",
-         "text": "800"
+         "text": "24"
         },
         {
          "label": "C",
-         "text": "820"
+         "text": "60"
         },
         {
          "label": "D",
-         "text": "840"
+         "text": "36"
         },
         {
          "label": "E",
-         "text": "880"
+         "text": "40"
         },
         {
          "label": "F",
-         "text": "1640"
+         "text": "32"
         }
        ],
-       "answer": "C",
-       "explanation": "S = n/2 × (2a + (n − 1)d) = 10 × (6 + 76) = 820.",
-       "id": "esat-a-m2-02",
+       "answer": "E",
+       "explanation": "Both blocks have the same middle term, the third. The three-term block gives it as 8, and the five-term block has sum 5×8.",
+       "id": "esat-a-m2-02-v2",
        "number": 2
       },
       {
        "topic": "MM2.4",
        "difficulty": 2,
-       "stem": "A geometric series has first term 12 and sum to infinity 48.\n\nWhat is the common ratio?",
+       "stem": "A positive geometric series has total 20. After the first term is removed, the remaining total is 15. What is the ratio of the third term to the second term?",
        "options": [
         {
          "label": "A",
-         "text": "1/4"
+         "text": "3/5"
         },
         {
          "label": "B",
-         "text": "1/3"
+         "text": "1/4"
         },
         {
          "label": "C",
-         "text": "1/2"
+         "text": "5/4"
         },
         {
          "label": "D",
-         "text": "2/3"
+         "text": "1/2"
         },
         {
          "label": "E",
-         "text": "3/4"
+         "text": "4/3"
         },
         {
          "label": "F",
-         "text": "4/5"
+         "text": "3/4"
         }
        ],
-       "answer": "E",
-       "explanation": "S∞ = a/(1 − r): 48 = 12/(1 − r), so 1 − r = 1/4 and r = 3/4.",
-       "id": "esat-a-m2-03",
+       "answer": "F",
+       "explanation": "Removing the first term multiplies the full sum by the common ratio, giving 15/20.",
+       "id": "esat-a-m2-03-v2",
        "number": 3
       },
       {
        "topic": "MM2.5",
        "difficulty": 2,
-       "stem": "What is the coefficient of x³ in the expansion of (2 + x)⁵?",
+       "stem": "The coefficient of x in (a + x)³ is 12 and a is positive. What is the constant term?",
        "options": [
         {
          "label": "A",
-         "text": "5"
+         "text": "6"
         },
         {
          "label": "B",
-         "text": "10"
+         "text": "12"
         },
         {
          "label": "C",
-         "text": "20"
+         "text": "24"
         },
         {
          "label": "D",
-         "text": "40"
+         "text": "2"
         },
         {
          "label": "E",
-         "text": "80"
+         "text": "4"
         },
         {
          "label": "F",
-         "text": "160"
+         "text": "8"
         }
        ],
-       "answer": "D",
-       "explanation": "The x³ term is ⁵C₃ × 2² × x³ = 10 × 4 = 40.",
-       "id": "esat-a-m2-04",
+       "answer": "F",
+       "explanation": "There are three ways to select one x, so 3a² = 12 and a = 2. The constant is a³ = 8.",
+       "id": "esat-a-m2-04-v2",
        "number": 4
       },
       {
        "topic": "MM3.4",
        "difficulty": 2,
-       "stem": "Find the centre and radius of the circle x² + y² − 6x + 4y − 12 = 0.",
+       "stem": "A circle has centre on the y-axis, passes through (0, 1) and also passes through (0, 7). How long is its horizontal chord through (0, 4)?",
        "options": [
         {
          "label": "A",
-         "text": "centre (−3, 2), radius 5"
+         "text": "3"
         },
         {
          "label": "B",
-         "text": "centre (3, −2), radius 25"
+         "text": "4"
         },
         {
          "label": "C",
-         "text": "centre (−3, 2), radius √12"
+         "text": "2"
         },
         {
          "label": "D",
-         "text": "centre (6, −4), radius 5"
+         "text": "6"
         },
         {
          "label": "E",
-         "text": "centre (3, −2), radius √12"
+         "text": "8"
         },
         {
          "label": "F",
-         "text": "centre (3, −2), radius 5"
+         "text": "7"
         }
        ],
-       "answer": "F",
-       "explanation": "Complete the square: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25. Centre (3, −2), radius 5.",
-       "id": "esat-a-m2-05",
+       "answer": "D",
+       "explanation": "The two given points form a diameter, with midpoint (0, 4). The horizontal chord through the centre is another diameter of the same length, 6.",
+       "id": "esat-a-m2-05-v2",
        "number": 5
       },
       {
@@ -4053,7 +4053,7 @@
       {
        "topic": "MM4.4",
        "difficulty": 2,
-       "stem": "Angle θ is obtuse and sin θ = 3/5.\n\nWhat is the value of tan θ?",
+       "stem": "Two supplementary angles have tangents with equal magnitude. The acute angle has cosine 4/5. What is the tangent of the obtuse angle?",
        "options": [
         {
          "label": "A",
@@ -4061,133 +4061,133 @@
         },
         {
          "label": "B",
-         "text": "−3/4"
-        },
-        {
-         "label": "C",
-         "text": "−3/5"
-        },
-        {
-         "label": "D",
-         "text": "3/5"
-        },
-        {
-         "label": "E",
          "text": "3/4"
         },
         {
-         "label": "F",
+         "label": "C",
+         "text": "−3/4"
+        },
+        {
+         "label": "D",
          "text": "4/3"
+        },
+        {
+         "label": "E",
+         "text": "3/5"
+        },
+        {
+         "label": "F",
+         "text": "−3/5"
         }
        ],
-       "answer": "B",
-       "explanation": "cos²θ = 1 − 9/25 = 16/25. θ is obtuse, so cos θ = −4/5. tan θ = (3/5)/(−4/5) = −3/4.",
-       "id": "esat-a-m2-07",
+       "answer": "C",
+       "explanation": "The sine is 3/5 at both angles. The obtuse cosine is −4/5, so the tangent is −3/4.",
+       "id": "esat-a-m2-07-v2",
        "number": 7
       },
       {
        "topic": "MM5.3",
        "difficulty": 2,
-       "stem": "Solve log₂x + log₂(x − 2) = 3.",
+       "stem": "On a base-2 log scale, doubling a positive input increases its output by c. Tripling it increases the output by d. By how much does multiplying it by 12 increase the output?",
        "options": [
         {
          "label": "A",
-         "text": "2"
+         "text": "c + 2d"
         },
         {
          "label": "B",
-         "text": "4"
+         "text": "2c + 2d"
         },
         {
          "label": "C",
-         "text": "6"
+         "text": "2c + d"
         },
         {
          "label": "D",
-         "text": "8"
+         "text": "3c + d"
         },
         {
          "label": "E",
-         "text": "10"
+         "text": "c + d"
         },
         {
          "label": "F",
-         "text": "12"
+         "text": "4c + 3d"
         }
        ],
-       "answer": "B",
-       "explanation": "log₂[x(x − 2)] = 3, so x² − 2x = 8 and (x − 4)(x + 2) = 0. x = −2 is rejected because log₂x needs x > 0. x = 4.",
-       "id": "esat-a-m2-08",
+       "answer": "C",
+       "explanation": "Since 12 = 2×2×3, use two doublings and one tripling. The log changes add.",
+       "id": "esat-a-m2-08-v2",
        "number": 8
       },
       {
        "topic": "MM5.2",
        "difficulty": 3,
-       "stem": "What is the sum of all real solutions of 4ˣ − 3 × 2ˣ⁺¹ + 8 = 0?",
+       "stem": "A real x satisfies 2^(x+1) + 2^(x−1) = 20. Without finding x first, what is 4^x?",
        "options": [
         {
          "label": "A",
-         "text": "1"
+         "text": "25"
         },
         {
          "label": "B",
-         "text": "2"
+         "text": "80"
         },
         {
          "label": "C",
-         "text": "4"
+         "text": "40"
         },
         {
          "label": "D",
-         "text": "3"
+         "text": "16"
         },
         {
          "label": "E",
-         "text": "6"
+         "text": "64"
         },
         {
          "label": "F",
-         "text": "8"
+         "text": "100"
         }
        ],
-       "answer": "D",
-       "explanation": "Let y = 2ˣ: 4ˣ = y² and 3 × 2ˣ⁺¹ = 6y. y² − 6y + 8 = 0 gives y = 2 or 4, so x = 1 or 2. Sum = 3.",
-       "id": "esat-a-m2-09",
+       "answer": "E",
+       "explanation": "Factor out 2^x to get (2 + 1/2)2^x = 20. Then 2^x = 8 and 4^x = 8².",
+       "id": "esat-a-m2-09-v2",
        "number": 9
       },
       {
        "topic": "MM6.4",
        "difficulty": 2,
-       "stem": "Find the y-coordinate of the local maximum of y = x³ − 6x² + 9x + 1.",
+       "stem": "A smooth curve has derivative f′(x) = (x − 1)(x − 4). Which description follows from this derivative?",
        "options": [
         {
          "label": "A",
-         "text": "−1"
+         "text": "Local minima at both roots"
         },
         {
          "label": "B",
-         "text": "1"
+         "text": "A local maximum at x = 1 and a local minimum at x = 4"
         },
         {
          "label": "C",
-         "text": "3"
+         "text": "No local extrema"
         },
         {
          "label": "D",
-         "text": "4"
+         "text": "A local minimum at x = 1 and a local maximum at x = 4"
         },
         {
          "label": "E",
-         "text": "5"
+         "text": "Local maxima at both roots"
         },
         {
          "label": "F",
-         "text": "9"
+         "text": "A local maximum only at x = 4"
         }
        ],
-       "answer": "E",
-       "explanation": "dy/dx = 3x² − 12x + 9 = 3(x − 1)(x − 3). d²y/dx² = 6x − 12 is negative at x = 1, so the maximum is at x = 1: y = 1 − 6 + 9 + 1 = 5.",
-       "id": "esat-a-m2-10",
+       "answer": "B",
+       "explanation": "The derivative is positive, then negative, then positive across the three intervals split by its roots.",
+       "id": "esat-a-m2-10-v2",
        "number": 10
       },
       {
@@ -4228,36 +4228,36 @@
       {
        "topic": "MM7.4",
        "difficulty": 2,
-       "stem": "Find the area of the region enclosed by y = x² and y = 2x.",
+       "stem": "A parabola and line meet only at x = 0 and x = 3. Between these values the line’s height exceeds the parabola’s height by x(3 − x). What is the enclosed area?",
        "options": [
         {
          "label": "A",
-         "text": "4/3"
+         "text": "3/2"
         },
         {
          "label": "B",
-         "text": "1"
+         "text": "9"
         },
         {
          "label": "C",
-         "text": "2/3"
+         "text": "6"
         },
         {
          "label": "D",
-         "text": "2"
+         "text": "9/2"
         },
         {
          "label": "E",
-         "text": "8/3"
+         "text": "3"
         },
         {
          "label": "F",
-         "text": "4"
+         "text": "27/2"
         }
        ],
-       "answer": "A",
-       "explanation": "They meet at x = 0 and x = 2. Area = ∫₀² (2x − x²) dx = [x² − x³/3]₀² = 4 − 8/3 = 4/3.",
-       "id": "esat-a-m2-12",
+       "answer": "D",
+       "explanation": "Integrate the positive vertical gap: [3x²/2 − x³/3] from 0 to 3 gives 9/2.",
+       "id": "esat-a-m2-12-v2",
        "number": 12
       },
       {
@@ -4298,106 +4298,106 @@
       {
        "topic": "MM8.2",
        "difficulty": 2,
-       "stem": "The point (1, 5) lies on the curve y = f(x).\n\nWhich point must lie on the curve y = 2f(x − 3)?",
+       "stem": "The unique minimum of y = f(x) is at (2, −1). Which point is the unique maximum of y = −f(x − 1)?",
        "options": [
         {
          "label": "A",
-         "text": "(4, 5/2)"
+         "text": "(3, −1)"
         },
         {
          "label": "B",
-         "text": "(4, 10)"
+         "text": "(3, 1)"
         },
         {
          "label": "C",
-         "text": "(1/2, 5)"
+         "text": "(1, 1)"
         },
         {
          "label": "D",
-         "text": "(4, 7)"
+         "text": "(2, 1)"
         },
         {
          "label": "E",
-         "text": "(−2, 7)"
+         "text": "(1, −1)"
         },
         {
          "label": "F",
-         "text": "(−2, 10)"
+         "text": "(−3, 1)"
         }
        ],
        "answer": "B",
-       "explanation": "x − 3 = 1 means x = 4 (translation +3 in x). The y-value is doubled: 10.",
-       "id": "esat-a-m2-14",
+       "explanation": "The input is 2 at x = 3. Multiplication by −1 turns the minimum height into the maximum height 1.",
+       "id": "esat-a-m2-14-v2",
        "number": 14
       },
       {
        "topic": "MM1.5",
        "difficulty": 1,
-       "stem": "Solve the inequality x² − 5x + 4 < 0.",
+       "stem": "The graph of y = (x − 1)(x − 4) is below the x-axis at x = a. Which of these could be a?",
        "options": [
         {
          "label": "A",
-         "text": "x < 1"
+         "text": "3"
         },
         {
          "label": "B",
-         "text": "x < 1 or x > 4"
+         "text": "4"
         },
         {
          "label": "C",
-         "text": "x > 4"
+         "text": "0"
         },
         {
          "label": "D",
-         "text": "x < −4 or x > −1"
+         "text": "5"
         },
         {
          "label": "E",
-         "text": "1 < x < 4"
+         "text": "−1"
         },
         {
          "label": "F",
-         "text": "−4 < x < −1"
+         "text": "1"
         }
        ],
-       "answer": "E",
-       "explanation": "(x − 1)(x − 4) < 0. The parabola opens upwards, so it is negative between its roots: 1 < x < 4.",
-       "id": "esat-a-m2-15",
+       "answer": "A",
+       "explanation": "The factors have opposite signs only for 1 < x < 4. Of the choices only 3 is in the interval.",
+       "id": "esat-a-m2-15-v2",
        "number": 15
       },
       {
        "topic": "MM1.3",
        "difficulty": 3,
-       "stem": "For which values of k does kx² + 4x + k = 0 have no real roots?",
+       "stem": "The curve y = x² + kx + 1 just touches the x-axis at a negative x-coordinate. What is k?",
        "options": [
         {
          "label": "A",
-         "text": "k < −2 only"
+         "text": "0"
         },
         {
          "label": "B",
-         "text": "−2 < k < 2"
+         "text": "−4"
         },
         {
          "label": "C",
-         "text": "−2 < k < 2, k ≠ 0"
+         "text": "−2"
         },
         {
          "label": "D",
-         "text": "k = ±2"
+         "text": "2"
         },
         {
          "label": "E",
-         "text": "k < −2 or k > 2"
+         "text": "4"
         },
         {
          "label": "F",
-         "text": "k > 2 only"
+         "text": "1"
         }
        ],
-       "answer": "E",
-       "explanation": "Discriminant 16 − 4k² < 0 means k² > 4: k < −2 or k > 2. (For k = 0 the equation is 4x = 0, which has a root.)",
-       "id": "esat-a-m2-16",
+       "answer": "D",
+       "explanation": "Touching requires zero discriminant, k² = 4. A negative repeated root −k/2 requires positive k.",
+       "id": "esat-a-m2-16-v2",
        "number": 16
       },
       {
@@ -4438,252 +4438,322 @@
       {
        "topic": "MM2.1",
        "difficulty": 1,
-       "stem": "A sequence is defined by u₁ = 3 and uₙ₊₁ = 2uₙ − 1.\n\nWhat is u₅?",
+       "stem": "The first term of a sequence is 5. To get the next term, subtract the current term from 8. What is the sum of the first six terms?",
        "options": [
         {
          "label": "A",
-         "text": "17"
+         "text": "18"
         },
         {
          "label": "B",
-         "text": "31"
+         "text": "48"
         },
         {
          "label": "C",
-         "text": "63"
+         "text": "15"
         },
         {
          "label": "D",
-         "text": "33"
+         "text": "30"
         },
         {
          "label": "E",
-         "text": "65"
+         "text": "20"
         },
         {
          "label": "F",
-         "text": "129"
+         "text": "24"
         }
        ],
-       "answer": "D",
-       "explanation": "3, 5, 9, 17, 33.",
-       "id": "esat-a-m2-18",
+       "answer": "F",
+       "explanation": "The sequence alternates 5 and 3. Each adjacent pair from the start totals 8, and there are three pairs.",
+       "id": "esat-a-m2-18-v2",
        "number": 18
       },
       {
        "topic": "MM2.2",
        "difficulty": 1,
-       "stem": "What is the value of Σ (2r + 1) for r = 1 to 10?",
+       "stem": "Let S be the sum of the first ten positive even integers and T the sum of the first ten positive odd integers. What is S − T?",
        "options": [
         {
          "label": "A",
-         "text": "100"
+         "text": "11"
         },
         {
          "label": "B",
-         "text": "110"
+         "text": "20"
         },
         {
          "label": "C",
-         "text": "120"
+         "text": "5"
         },
         {
          "label": "D",
-         "text": "121"
+         "text": "1"
         },
         {
          "label": "E",
-         "text": "130"
+         "text": "10"
         },
         {
          "label": "F",
-         "text": "210"
+         "text": "0"
         }
        ],
-       "answer": "C",
-       "explanation": "2 × (1 + 2 + … + 10) + 10 × 1 = 2 × 55 + 10 = 120.",
-       "id": "esat-a-m2-19",
+       "answer": "E",
+       "explanation": "Pair each even integer 2r with the odd integer 2r − 1. Each of the ten differences is 1.",
+       "id": "esat-a-m2-19-v2",
        "number": 19
       },
       {
        "topic": "MM3.2",
        "difficulty": 2,
-       "stem": "Line L passes through (1, 2) and is perpendicular to 2x + 3y = 6.\n\nWhere does L cross the y-axis?",
+       "stem": "A line passes through (0, 2) and (3, 3). Another line, perpendicular to it, passes through (3, 3) and (4, h). What is h?",
        "options": [
         {
          "label": "A",
-         "text": "(0, −1/2)"
+         "text": "3"
         },
         {
          "label": "B",
-         "text": "(0, 3/2)"
+         "text": "−3"
         },
         {
          "label": "C",
-         "text": "(0, 2/3)"
+         "text": "6"
         },
         {
          "label": "D",
-         "text": "(0, 2)"
+         "text": "4"
         },
         {
          "label": "E",
-         "text": "(0, 1/3)"
+         "text": "0"
         },
         {
          "label": "F",
-         "text": "(0, 1/2)"
+         "text": "2"
         }
        ],
-       "answer": "F",
-       "explanation": "2x + 3y = 6 has gradient −2/3, so L has gradient 3/2. y − 2 = (3/2)(x − 1); at x = 0, y = 2 − 3/2 = 1/2.",
-       "id": "esat-a-m2-20",
+       "answer": "E",
+       "explanation": "The first slope is 1/3. The perpendicular slope is −3, so raising x by 1 lowers y by 3.",
+       "id": "esat-a-m2-20-v2",
        "number": 20
       },
       {
        "topic": "MM6.4",
        "difficulty": 3,
-       "stem": "Which statement describes the stationary points of y = x⁴ − 4x³?",
+       "stem": "The derivative of a polynomial is x²(x − 3). At which stationary x-coordinate does the polynomial have a local extremum?",
        "options": [
         {
          "label": "A",
-         "text": "a minimum at x = 0 and a maximum at x = 3"
+         "text": "3 only"
         },
         {
          "label": "B",
-         "text": "a stationary point of inflection at x = 3 and a minimum at x = 0"
+         "text": "0 only"
         },
         {
          "label": "C",
-         "text": "a maximum at x = 0 and a minimum at x = 3"
+         "text": "0 and 3"
         },
         {
          "label": "D",
-         "text": "minima at x = 0 and x = 3"
+         "text": "Neither stationary point"
         },
         {
          "label": "E",
-         "text": "only one stationary point, a minimum at x = 3"
+         "text": "−3 only"
         },
         {
          "label": "F",
-         "text": "a minimum at x = 3 and a stationary point of inflection at x = 0"
+         "text": "−3 and 0"
         }
        ],
-       "answer": "F",
-       "explanation": "dy/dx = 4x²(x − 3) = 0 at x = 0, 3. The gradient is negative on both sides of x = 0 (the x² factor does not change sign), so it is a point of inflection; it changes from − to + at x = 3, a minimum.",
-       "id": "esat-a-m2-21",
+       "answer": "A",
+       "explanation": "The squared factor does not change sign at zero, so there is no extremum there. The sign changes from negative to positive at 3.",
+       "id": "esat-a-m2-21-v2",
        "number": 21
       },
       {
        "topic": "MM5.3",
        "difficulty": 2,
-       "stem": "Given that logₐ2 = p and logₐ3 = q, which expression equals logₐ12?",
+       "stem": "A scale gives readings log₃ x. The reading for A exceeds that for B by 2, and the reading for B exceeds that for C by 1. What is A/C?",
        "options": [
         {
          "label": "A",
-         "text": "2p + q"
+         "text": "18"
         },
         {
          "label": "B",
-         "text": "2pq"
+         "text": "6"
         },
         {
          "label": "C",
-         "text": "4p + q"
+         "text": "3"
         },
         {
          "label": "D",
-         "text": "(2p)q"
+         "text": "27"
         },
         {
          "label": "E",
-         "text": "p² + q"
+         "text": "81"
         },
         {
          "label": "F",
-         "text": "p + 2q"
+         "text": "9"
         }
        ],
-       "answer": "A",
-       "explanation": "12 = 2² × 3, so logₐ12 = 2logₐ2 + logₐ3 = 2p + q.",
-       "id": "esat-a-m2-22",
+       "answer": "D",
+       "explanation": "The reading difference from A to C is 3, so log₃(A/C) = 3.",
+       "id": "esat-a-m2-22-v2",
        "number": 22
       },
       {
        "topic": "MM5.4",
        "difficulty": 2,
-       "stem": "A colony of 500 bacteria doubles in number every 3 hours.\n\nAfter how many hours does it first reach 64 000?",
+       "stem": "A stored value doubles every hour. A second stored value starts four times as large but remains constant. At what time are the two equal?",
        "options": [
         {
          "label": "A",
-         "text": "7"
+         "text": "1 hour"
         },
         {
          "label": "B",
-         "text": "18"
+         "text": "1/2 hour"
         },
         {
          "label": "C",
-         "text": "21"
+         "text": "2 hours"
         },
         {
          "label": "D",
-         "text": "24"
+         "text": "8 hours"
         },
         {
          "label": "E",
-         "text": "42"
+         "text": "4 hours"
         },
         {
          "label": "F",
-         "text": "128"
+         "text": "3 hours"
         }
        ],
        "answer": "C",
-       "explanation": "64 000/500 = 128 = 2⁷, i.e. 7 doublings × 3 h = 21 h.",
-       "id": "esat-a-m2-23",
+       "explanation": "Two doublings multiply the initial value by 4.",
+       "id": "esat-a-m2-23-v2",
        "number": 23
       },
       {
        "topic": "MM7.2",
        "difficulty": 2,
-       "stem": "A curve has gradient dy/dx = 6x² − 2x and passes through (1, 4).\n\nWhat is y when x = 2?",
+       "stem": "A curve has derivative 2x + 1 and height 5 at x = 2. At what height does it meet the y-axis?",
        "options": [
         {
          "label": "A",
-         "text": "9"
+         "text": "−5"
         },
         {
          "label": "B",
-         "text": "12"
+         "text": "−1"
         },
         {
          "label": "C",
-         "text": "13"
+         "text": "0"
         },
         {
          "label": "D",
-         "text": "15"
+         "text": "5"
         },
         {
          "label": "E",
-         "text": "17"
+         "text": "11"
         },
         {
          "label": "F",
-         "text": "20"
+         "text": "1"
         }
        ],
-       "answer": "D",
-       "explanation": "y = 2x³ − x² + c; at (1, 4): 4 = 2 − 1 + c, so c = 3. At x = 2: 16 − 4 + 3 = 15.",
-       "id": "esat-a-m2-24",
+       "answer": "B",
+       "explanation": "The height increases by [x² + x] from 0 to 2, namely 6. The starting height is 5 − 6.",
+       "id": "esat-a-m2-24-v2",
        "number": 24
       },
       {
        "topic": "MM8.1",
        "difficulty": 3,
-       "stem": "How many points of intersection do the curve y = x³ − 3x and the line y = 2 have?",
+       "stem": "Let f(x) = x(x − 3)². How many distinct points are shared by the graph of f and the x-axis?",
+       "options": [
+        {
+         "label": "A",
+         "text": "3"
+        },
+        {
+         "label": "B",
+         "text": "Infinitely many"
+        },
+        {
+         "label": "C",
+         "text": "4"
+        },
+        {
+         "label": "D",
+         "text": "2"
+        },
+        {
+         "label": "E",
+         "text": "0"
+        },
+        {
+         "label": "F",
+         "text": "1"
+        }
+       ],
+       "answer": "D",
+       "explanation": "The factors give only the zeros 0 and 3. The repeated zero at 3 represents one point of contact.",
+       "id": "esat-a-m2-25-v2",
+       "number": 25
+      },
+      {
+       "topic": "MM3.4",
+       "difficulty": 3,
+       "stem": "A circle is centred at the origin with radius 5. Which line through (3, 4) is tangent to the circle?",
+       "options": [
+        {
+         "label": "A",
+         "text": "3x + 4y = 25"
+        },
+        {
+         "label": "B",
+         "text": "x = 3"
+        },
+        {
+         "label": "C",
+         "text": "4x + 3y = 24"
+        },
+        {
+         "label": "D",
+         "text": "x + y = 7"
+        },
+        {
+         "label": "E",
+         "text": "3x − 4y = −7"
+        },
+        {
+         "label": "F",
+         "text": "4x − 3y = 0"
+        }
+       ],
+       "answer": "A",
+       "explanation": "The tangent at (3, 4) has normal vector (3, 4), so substituting the point gives constant 25.",
+       "id": "esat-a-m2-26-v2",
+       "number": 26
+      },
+      {
+       "topic": "MM4.3",
+       "difficulty": 3,
+       "stem": "For what value of the expression 2 − sin²x does 6/(2 − sin²x) attain its maximum?",
        "options": [
         {
          "label": "A",
@@ -4691,98 +4761,28 @@
         },
         {
          "label": "B",
+         "text": "3/2"
+        },
+        {
+         "label": "C",
+         "text": "2"
+        },
+        {
+         "label": "D",
+         "text": "1/2"
+        },
+        {
+         "label": "E",
          "text": "1"
         },
         {
-         "label": "C",
-         "text": "2"
-        },
-        {
-         "label": "D",
-         "text": "3"
-        },
-        {
-         "label": "E",
-         "text": "4"
-        },
-        {
          "label": "F",
-         "text": "5"
-        }
-       ],
-       "answer": "C",
-       "explanation": "x³ − 3x − 2 = 0 factorises as (x + 1)²(x − 2) = 0. Roots x = −1 (repeated: the line touches the curve at its local maximum) and x = 2. Two points.",
-       "id": "esat-a-m2-25",
-       "number": 25
-      },
-      {
-       "topic": "MM3.4",
-       "difficulty": 3,
-       "stem": "The line y = x + c is a tangent to the circle x² + y² = 8, and c > 0.\n\nWhat is c?",
-       "options": [
-        {
-         "label": "A",
-         "text": "4"
-        },
-        {
-         "label": "B",
-         "text": "2√2"
-        },
-        {
-         "label": "C",
-         "text": "2"
-        },
-        {
-         "label": "D",
-         "text": "4√2"
-        },
-        {
-         "label": "E",
-         "text": "8"
-        },
-        {
-         "label": "F",
-         "text": "16"
-        }
-       ],
-       "answer": "A",
-       "explanation": "Substitute: 2x² + 2cx + c² − 8 = 0. Tangent means discriminant zero: 4c² − 8(c² − 8) = 0, so c² = 16 and c = 4.",
-       "id": "esat-a-m2-26",
-       "number": 26
-      },
-      {
-       "topic": "MM4.3",
-       "difficulty": 3,
-       "stem": "What is the greatest value of 5/(3 − 2cos²x) as x varies over all real numbers?",
-       "options": [
-        {
-         "label": "A",
-         "text": "5/3"
-        },
-        {
-         "label": "B",
-         "text": "2"
-        },
-        {
-         "label": "C",
-         "text": "5/2"
-        },
-        {
-         "label": "D",
-         "text": "3"
-        },
-        {
-         "label": "E",
-         "text": "5"
-        },
-        {
-         "label": "F",
-         "text": "7"
+         "text": "6"
         }
        ],
        "answer": "E",
-       "explanation": "0 ≤ cos²x ≤ 1, so the denominator ranges from 1 to 3. The fraction is greatest when the denominator is smallest (1): 5.",
-       "id": "esat-a-m2-27",
+       "explanation": "The denominator ranges from 1 to 2, and the positive quotient is largest at the smallest possible denominator.",
+       "id": "esat-a-m2-27-v2",
        "number": 27
       }
      ]
@@ -8614,71 +8614,71 @@
       {
        "topic": "MM1.1",
        "difficulty": 1,
-       "stem": "What is the value of 8^(2/3) × 4^(−1/2)?",
+       "stem": "A cube’s edge length is 2³. The edge is halved. What fraction of the original volume remains?",
        "options": [
         {
          "label": "A",
-         "text": "1/4"
+         "text": "1/6"
         },
         {
          "label": "B",
-         "text": "1/2"
+         "text": "1/9"
         },
         {
          "label": "C",
-         "text": "1"
+         "text": "1/8"
         },
         {
          "label": "D",
-         "text": "8"
+         "text": "1/2"
         },
         {
          "label": "E",
-         "text": "4"
+         "text": "1/4"
         },
         {
          "label": "F",
-         "text": "2"
+         "text": "1/16"
         }
        ],
-       "answer": "F",
-       "explanation": "8^(2/3) = (∛8)² = 4 and 4^(−1/2) = 1/√4 = 1/2. Product = 2.",
-       "id": "esat-b-m2-01",
+       "answer": "C",
+       "explanation": "All three lengths are halved, so the volume factor is (1/2)³.",
+       "id": "esat-b-m2-01-v2",
        "number": 1
       },
       {
        "topic": "MM1.4",
        "difficulty": 2,
-       "stem": "When f(x) = 2x³ + x² − 5x + c is divided by (x + 2), the remainder is 4.\n\nWhat is c?",
+       "stem": "A polynomial leaves remainder 5 on division by x + 1. Which value of c makes P(x) + c divisible by x + 1?",
        "options": [
         {
          "label": "A",
-         "text": "−2"
-        },
-        {
-         "label": "B",
          "text": "0"
         },
         {
+         "label": "B",
+         "text": "5"
+        },
+        {
          "label": "C",
-         "text": "2"
+         "text": "−5"
         },
         {
          "label": "D",
-         "text": "4"
+         "text": "1"
         },
         {
          "label": "E",
-         "text": "6"
+         "text": "−1"
         },
         {
          "label": "F",
-         "text": "8"
+         "text": "−10"
         }
        ],
-       "answer": "E",
-       "explanation": "Remainder theorem: f(−2) = −16 + 4 + 10 + c = c − 2 = 4, so c = 6.",
-       "id": "esat-b-m2-02",
+       "answer": "C",
+       "explanation": "At x = −1 the new polynomial must have value 0, so 5 + c = 0.",
+       "id": "esat-b-m2-02-v2",
        "number": 2
       },
       {
@@ -8719,272 +8719,167 @@
       {
        "topic": "MM2.4",
        "difficulty": 2,
-       "stem": "The third term of a geometric sequence is 18 and the sixth term is −486.\n\nWhat is the sum of the first four terms?",
+       "stem": "Three successive terms of a geometric sequence sum to zero only if all three terms are zero. Which expression explains why no real ratio gives a counterexample with nonzero terms?",
        "options": [
         {
          "label": "A",
-         "text": "−80"
+         "text": "1 + r + r² = (r − 1/2)² + 3/4"
         },
         {
          "label": "B",
-         "text": "−40"
+         "text": "1 + r + r² = (r + 1/2)² + 3/4"
         },
         {
          "label": "C",
-         "text": "−20"
+         "text": "1 + r + r² = (r − 1)²"
         },
         {
          "label": "D",
-         "text": "20"
+         "text": "1 + r + r² = r(r + 1)"
         },
         {
          "label": "E",
-         "text": "40"
+         "text": "1 + r + r² = (r + 1/2)² − 3/4"
         },
         {
          "label": "F",
-         "text": "80"
+         "text": "1 + r + r² = (r + 1)²"
         }
        ],
        "answer": "B",
-       "explanation": "r³ = −486/18 = −27, so r = −3 and a = 18/9 = 2. Terms 2, −6, 18, −54: sum −40.",
-       "id": "esat-b-m2-04",
+       "explanation": "The sum is the first term times 1 + r + r². Completing the square shows this multiplier is at least 3/4.",
+       "id": "esat-b-m2-04-v2",
        "number": 4
       },
       {
        "topic": "MM2.3",
        "difficulty": 2,
-       "stem": "The fifth term of an arithmetic sequence is 17 and the sum of the first ten terms is 185.\n\nWhat is the twentieth term?",
+       "stem": "In an arithmetic sequence, terms two and six add to 26, while terms four and five add to 29. What is the sixth term?",
        "options": [
         {
          "label": "A",
-         "text": "57"
+         "text": "17"
         },
         {
          "label": "B",
-         "text": "59"
+         "text": "13"
         },
         {
          "label": "C",
-         "text": "60"
+         "text": "16"
         },
         {
          "label": "D",
-         "text": "62"
+         "text": "15"
         },
         {
          "label": "E",
-         "text": "65"
+         "text": "22"
         },
         {
          "label": "F",
-         "text": "68"
+         "text": "19"
         }
        ],
-       "answer": "D",
-       "explanation": "a + 4d = 17 and 5(2a + 9d) = 185, so 2a + 9d = 37. Subtracting 2(a + 4d) = 34 gives d = 3, a = 5. u₂₀ = 5 + 19 × 3 = 62.",
-       "id": "esat-b-m2-05",
+       "answer": "F",
+       "explanation": "The first pair averages to term four, giving 13. Term five is 16, so the difference is 3 and term six is 19.",
+       "id": "esat-b-m2-05-v2",
        "number": 5
       },
       {
        "topic": "MM2.5",
        "difficulty": 2,
-       "stem": "What is the term independent of x in the expansion of (x + 2/x)⁶?",
+       "stem": "In the expansion of (1 + x)⁵, which other positive power of x has the same coefficient as x²?",
        "options": [
         {
          "label": "A",
-         "text": "20"
+         "text": "No other power does"
         },
         {
          "label": "B",
-         "text": "40"
+         "text": "x⁴"
         },
         {
          "label": "C",
-         "text": "80"
+         "text": "x⁶"
         },
         {
          "label": "D",
-         "text": "120"
+         "text": "x⁵"
         },
         {
          "label": "E",
-         "text": "160"
+         "text": "x"
         },
         {
          "label": "F",
-         "text": "240"
+         "text": "x³"
         }
        ],
-       "answer": "E",
-       "explanation": "The general term is ⁶Cᵣ x^(6−r)(2/x)ʳ, independent of x when r = 3: 20 × 8 = 160.",
-       "id": "esat-b-m2-06",
+       "answer": "F",
+       "explanation": "The coefficients are symmetric: choosing two of five factors for x can be paired with choosing the remaining three. Only these two powers have coefficient 10.",
+       "id": "esat-b-m2-06-v2",
        "number": 6
       },
       {
        "topic": "MM3.4",
        "difficulty": 2,
-       "stem": "A(1, 2) and B(7, 10) are the ends of a diameter of a circle.\n\nWhat is the equation of the circle?",
+       "stem": "A circle has its centre on the x-axis and passes through (1, 0) and (7, 0). On which vertical line does it have a chord of length 6?",
        "options": [
         {
          "label": "A",
-         "text": "(x − 3)² + (y − 4)² = 25"
+         "text": "x = 6"
         },
         {
          "label": "B",
-         "text": "(x − 1)² + (y − 2)² = 100"
+         "text": "x = 1"
         },
         {
          "label": "C",
-         "text": "(x + 4)² + (y + 6)² = 25"
+         "text": "x = 4"
         },
         {
          "label": "D",
-         "text": "(x − 4)² + (y − 6)² = 5"
+         "text": "x = 7"
         },
         {
          "label": "E",
-         "text": "(x − 4)² + (y − 6)² = 100"
+         "text": "x = 3"
         },
         {
          "label": "F",
-         "text": "(x − 4)² + (y − 6)² = 25"
+         "text": "x = 2"
         }
        ],
-       "answer": "F",
-       "explanation": "Centre = midpoint (4, 6). AB = √(36 + 64) = 10, so the radius is 5 and r² = 25.",
-       "id": "esat-b-m2-07",
+       "answer": "C",
+       "explanation": "The two axis crossings form a diameter of length 6, so any chord of length 6 goes through the centre, at x = 4.",
+       "id": "esat-b-m2-07-v2",
        "number": 7
       },
       {
        "topic": "MM4.1",
        "difficulty": 2,
-       "stem": "A sector of a circle of radius 6 cm has an arc length of 4π cm.\n\nWhat is the area of the sector?",
+       "stem": "Two sectors have central angles π/3 and 2π/3. The first has radius 6. What radius makes the second sector’s arc just as long?",
        "options": [
         {
          "label": "A",
-         "text": "12π cm²"
+         "text": "4"
         },
         {
          "label": "B",
-         "text": "6π cm²"
+         "text": "12"
         },
         {
          "label": "C",
-         "text": "8π cm²"
-        },
-        {
-         "label": "D",
-         "text": "4π cm²"
-        },
-        {
-         "label": "E",
-         "text": "18π cm²"
-        },
-        {
-         "label": "F",
-         "text": "24π cm²"
-        }
-       ],
-       "answer": "A",
-       "explanation": "s = rθ gives θ = 4π/6 = 2π/3. Area = ½r²θ = ½ × 36 × 2π/3 = 12π. (Or area = ½rs = ½ × 6 × 4π.)",
-       "id": "esat-b-m2-08",
-       "number": 8
-      },
-      {
-       "topic": "MM4.2",
-       "difficulty": 1,
-       "stem": "What is the exact value of sin(π/3) cos(π/6) + tan(π/4)?",
-       "options": [
-        {
-         "label": "A",
-         "text": "1/2"
-        },
-        {
-         "label": "B",
-         "text": "3/4"
-        },
-        {
-         "label": "C",
-         "text": "1"
-        },
-        {
-         "label": "D",
-         "text": "5/4"
-        },
-        {
-         "label": "E",
-         "text": "3/2"
-        },
-        {
-         "label": "F",
-         "text": "7/4"
-        }
-       ],
-       "answer": "F",
-       "explanation": "sin(π/3) = cos(π/6) = √3/2, so their product is 3/4. tan(π/4) = 1. Total 7/4.",
-       "id": "esat-b-m2-09",
-       "number": 9
-      },
-      {
-       "topic": "MM4.3",
-       "difficulty": 1,
-       "stem": "What are the amplitude and period of the graph y = 3sin(2x)?",
-       "options": [
-        {
-         "label": "A",
-         "text": "amplitude 6, period π"
-        },
-        {
-         "label": "B",
-         "text": "amplitude 3, period π"
-        },
-        {
-         "label": "C",
-         "text": "amplitude 3, period 2π"
-        },
-        {
-         "label": "D",
-         "text": "amplitude 3, period 4π"
-        },
-        {
-         "label": "E",
-         "text": "amplitude 2, period 3π"
-        },
-        {
-         "label": "F",
-         "text": "amplitude 1.5, period π"
-        }
-       ],
-       "answer": "B",
-       "explanation": "The factor 3 stretches vertically (amplitude 3). sin(2x) completes a cycle twice as fast, so the period is 2π/2 = π.",
-       "id": "esat-b-m2-10",
-       "number": 10
-      },
-      {
-       "topic": "MM5.1",
-       "difficulty": 2,
-       "stem": "Solve 3^(2x + 1) = 27^(x − 1).",
-       "options": [
-        {
-         "label": "A",
-         "text": "−4"
-        },
-        {
-         "label": "B",
-         "text": "−2"
-        },
-        {
-         "label": "C",
-         "text": "1"
-        },
-        {
-         "label": "D",
          "text": "2"
         },
         {
+         "label": "D",
+         "text": "9"
+        },
+        {
          "label": "E",
-         "text": "4"
+         "text": "3"
         },
         {
          "label": "F",
@@ -8992,22 +8887,92 @@
         }
        ],
        "answer": "E",
-       "explanation": "27^(x − 1) = 3^(3x − 3). Equate powers: 2x + 1 = 3x − 3, so x = 4.",
-       "id": "esat-b-m2-11",
-       "number": 11
+       "explanation": "Doubling the angle requires halving the radius to keep arc length rθ fixed.",
+       "id": "esat-b-m2-08-v2",
+       "number": 8
       },
       {
-       "topic": "MM5.3",
-       "difficulty": 2,
-       "stem": "Solve log₃(x + 1) − log₃(x − 1) = 1.",
+       "topic": "MM4.2",
+       "difficulty": 1,
+       "stem": "An angle θ in the first quadrant has cos θ = sin(π/6). What is θ?",
        "options": [
         {
          "label": "A",
-         "text": "1/2"
+         "text": "π/12"
         },
         {
          "label": "B",
+         "text": "2π/3"
+        },
+        {
+         "label": "C",
+         "text": "π/6"
+        },
+        {
+         "label": "D",
+         "text": "π/2"
+        },
+        {
+         "label": "E",
+         "text": "π/4"
+        },
+        {
+         "label": "F",
+         "text": "π/3"
+        }
+       ],
+       "answer": "F",
+       "explanation": "The cosine is 1/2. In the first quadrant this occurs at π/3.",
+       "id": "esat-b-m2-09-v2",
+       "number": 9
+      },
+      {
+       "topic": "MM4.3",
+       "difficulty": 1,
+       "stem": "The graph of y = 2 sin x is known on 0 ≤ x ≤ 2π. How many complete repetitions does y = 2 sin(3x) make on the same interval?",
+       "options": [
+        {
+         "label": "A",
+         "text": "6"
+        },
+        {
+         "label": "B",
+         "text": "3"
+        },
+        {
+         "label": "C",
+         "text": "4"
+        },
+        {
+         "label": "D",
          "text": "1"
+        },
+        {
+         "label": "E",
+         "text": "9"
+        },
+        {
+         "label": "F",
+         "text": "2"
+        }
+       ],
+       "answer": "B",
+       "explanation": "While x travels from 0 to 2π, the input 3x travels from 0 to 6π. Each 2π in the input gives one repetition.",
+       "id": "esat-b-m2-10-v2",
+       "number": 10
+      },
+      {
+       "topic": "MM5.1",
+       "difficulty": 2,
+       "stem": "The graphs y = 2^(x+1) and y = 4^x meet. What is the common height?",
+       "options": [
+        {
+         "label": "A",
+         "text": "16"
+        },
+        {
+         "label": "B",
+         "text": "8"
         },
         {
          "label": "C",
@@ -9015,7 +8980,7 @@
         },
         {
          "label": "D",
-         "text": "3"
+         "text": "32"
         },
         {
          "label": "E",
@@ -9023,34 +8988,104 @@
         },
         {
          "label": "F",
-         "text": "9"
+         "text": "1"
         }
        ],
-       "answer": "C",
-       "explanation": "log₃[(x + 1)/(x − 1)] = 1, so (x + 1)/(x − 1) = 3 and x + 1 = 3x − 3, giving x = 2 (which keeps both logs defined).",
-       "id": "esat-b-m2-12",
+       "answer": "E",
+       "explanation": "Writing both bases as 2 gives x + 1 = 2x, so x = 1 and the common height is 4.",
+       "id": "esat-b-m2-11-v2",
+       "number": 11
+      },
+      {
+       "topic": "MM5.3",
+       "difficulty": 2,
+       "stem": "For x > 0, the numbers log₂ x and log₂(8/x) are equal. What is x²?",
+       "options": [
+        {
+         "label": "A",
+         "text": "8"
+        },
+        {
+         "label": "B",
+         "text": "32"
+        },
+        {
+         "label": "C",
+         "text": "2"
+        },
+        {
+         "label": "D",
+         "text": "4"
+        },
+        {
+         "label": "E",
+         "text": "64"
+        },
+        {
+         "label": "F",
+         "text": "16"
+        }
+       ],
+       "answer": "A",
+       "explanation": "Equal logs give equal inputs, so x = 8/x.",
+       "id": "esat-b-m2-12-v2",
        "number": 12
       },
       {
        "topic": "MM6.1",
        "difficulty": 2,
-       "stem": "Given y = (x² + 1)²/x, what is dy/dx when x = 1?",
+       "stem": "The tangent to y = x² + k at x = 2 has gradient 4. For what k does that tangent pass through (0, 0)?",
        "options": [
         {
          "label": "A",
-         "text": "0"
+         "text": "−8"
         },
         {
          "label": "B",
-         "text": "2"
+         "text": "0"
         },
         {
          "label": "C",
-         "text": "3"
+         "text": "8"
         },
         {
          "label": "D",
-         "text": "8"
+         "text": "−4"
+        },
+        {
+         "label": "E",
+         "text": "4"
+        },
+        {
+         "label": "F",
+         "text": "2"
+        }
+       ],
+       "answer": "E",
+       "explanation": "The point of contact has height 4 + k. A line through the origin with gradient 4 has height 8 at x = 2.",
+       "id": "esat-b-m2-13-v2",
+       "number": 13
+      },
+      {
+       "topic": "MM6.4",
+       "difficulty": 3,
+       "stem": "A rectangle of width x has height 6 − x for 0 < x < 6. By how much does its maximum area exceed its area at x = 1?",
+       "options": [
+        {
+         "label": "A",
+         "text": "1"
+        },
+        {
+         "label": "B",
+         "text": "9"
+        },
+        {
+         "label": "C",
+         "text": "2"
+        },
+        {
+         "label": "D",
+         "text": "3"
         },
         {
          "label": "E",
@@ -9062,78 +9097,43 @@
         }
        ],
        "answer": "F",
-       "explanation": "Expand: y = x³ + 2x + x⁻¹. dy/dx = 3x² + 2 − x⁻². At x = 1: 3 + 2 − 1 = 4.",
-       "id": "esat-b-m2-13",
-       "number": 13
-      },
-      {
-       "topic": "MM6.4",
-       "difficulty": 3,
-       "stem": "An open box is made from a 12 cm by 12 cm square sheet by cutting a square of side x cm from each corner and folding up the sides.\n\nWhat is the maximum possible volume of the box?",
-       "options": [
-        {
-         "label": "A",
-         "text": "64 cm³"
-        },
-        {
-         "label": "B",
-         "text": "96 cm³"
-        },
-        {
-         "label": "C",
-         "text": "108 cm³"
-        },
-        {
-         "label": "D",
-         "text": "128 cm³"
-        },
-        {
-         "label": "E",
-         "text": "144 cm³"
-        },
-        {
-         "label": "F",
-         "text": "216 cm³"
-        }
-       ],
-       "answer": "D",
-       "explanation": "V = x(12 − 2x)² = 4x³ − 48x² + 144x. dV/dx = 12x² − 96x + 144 = 12(x − 2)(x − 6) = 0. x = 6 gives zero volume, so x = 2: V = 2 × 8² = 128.",
-       "id": "esat-b-m2-14",
+       "explanation": "Its area is x(6 − x) = 9 − (x − 3)². The maximum is 9 and its area at 1 is 5.",
+       "id": "esat-b-m2-14-v2",
        "number": 14
       },
       {
        "topic": "MM6.5",
        "difficulty": 2,
-       "stem": "For which values of x is f(x) = x³ − 3x² − 9x decreasing?",
+       "stem": "The derivative of f is 3(x² − 4). At which of the following x-values does f decrease as x increases through that value?",
        "options": [
         {
          "label": "A",
-         "text": "−1 < x < 3"
+         "text": "−2"
         },
         {
          "label": "B",
-         "text": "x > 3 only"
+         "text": "−4"
         },
         {
          "label": "C",
-         "text": "x < −1 or x > 3"
+         "text": "2"
         },
         {
          "label": "D",
-         "text": "x < −3 or x > 1"
+         "text": "1"
         },
         {
          "label": "E",
-         "text": "−3 < x < 1"
+         "text": "−3"
         },
         {
          "label": "F",
-         "text": "0 < x < 3"
+         "text": "4"
         }
        ],
-       "answer": "A",
-       "explanation": "f′(x) = 3x² − 6x − 9 = 3(x + 1)(x − 3), which is negative between its roots: −1 < x < 3.",
-       "id": "esat-b-m2-15",
+       "answer": "D",
+       "explanation": "The derivative is negative only for −2 < x < 2. Only 1 lies strictly inside.",
+       "id": "esat-b-m2-15-v2",
        "number": 15
       },
       {
@@ -9174,71 +9174,71 @@
       {
        "topic": "MM7.4",
        "difficulty": 2,
-       "stem": "Find the area of the region enclosed by the curve y = x(4 − x) and the x-axis.",
+       "stem": "The curve y = x(2 − x) encloses a region with the x-axis. How much of that area lies on 1 ≤ x ≤ 2?",
        "options": [
         {
          "label": "A",
-         "text": "8"
+         "text": "1"
         },
         {
          "label": "B",
-         "text": "32/3"
+         "text": "2/3"
         },
         {
          "label": "C",
-         "text": "12"
+         "text": "1/3"
         },
         {
          "label": "D",
-         "text": "16"
+         "text": "2"
         },
         {
          "label": "E",
-         "text": "64/3"
+         "text": "4/3"
         },
         {
          "label": "F",
-         "text": "32"
+         "text": "1/2"
         }
        ],
        "answer": "B",
-       "explanation": "Roots at 0 and 4. ∫₀⁴ (4x − x²) dx = [2x² − x³/3]₀⁴ = 32 − 64/3 = 32/3.",
-       "id": "esat-b-m2-17",
+       "explanation": "The full area is [x² − x³/3] from 0 to 2, or 4/3. The graph is symmetric about x = 1, so the right half has area 2/3.",
+       "id": "esat-b-m2-17-v2",
        "number": 17
       },
       {
        "topic": "MM8.2",
        "difficulty": 2,
-       "stem": "The point (2, −3) lies on the curve y = f(x).\n\nWhich point must lie on the curve y = 1 − f(−x)?",
+       "stem": "The graph of f has a unique maximum at x = 3. At which x is the unique maximum of g(x) = 2f(−x) + 1?",
        "options": [
         {
          "label": "A",
-         "text": "(−2, 2)"
+         "text": "3"
         },
         {
          "label": "B",
-         "text": "(−2, −2)"
+         "text": "−2"
         },
         {
          "label": "C",
-         "text": "(−2, 4)"
+         "text": "6"
         },
         {
          "label": "D",
-         "text": "(−2, −4)"
+         "text": "−6"
         },
         {
          "label": "E",
-         "text": "(2, 4)"
+         "text": "−3"
         },
         {
          "label": "F",
-         "text": "(2, −4)"
+         "text": "0"
         }
        ],
-       "answer": "C",
-       "explanation": "f(−x) uses x = −2 to reach f(2) = −3. Then y = 1 − (−3) = 4. The point is (−2, 4).",
-       "id": "esat-b-m2-18",
+       "answer": "E",
+       "explanation": "Multiplying the height by positive 2 and adding 1 preserve the position in the input to f. So −x = 3.",
+       "id": "esat-b-m2-18-v2",
        "number": 18
       },
       {
@@ -9279,36 +9279,36 @@
       {
        "topic": "MM3.3",
        "difficulty": 3,
-       "stem": "The line y = 2x + k is a tangent to the curve y = x² − 4x + 3.\n\nWhat is k?",
+       "stem": "The tangent to y = x² + 2x passes through the point (0, −4). What is the sum of the x-coordinates of all possible points of contact?",
        "options": [
         {
          "label": "A",
-         "text": "−9"
-        },
-        {
-         "label": "B",
-         "text": "−6"
-        },
-        {
-         "label": "C",
-         "text": "−3"
-        },
-        {
-         "label": "D",
          "text": "0"
         },
         {
+         "label": "B",
+         "text": "−4"
+        },
+        {
+         "label": "C",
+         "text": "4"
+        },
+        {
+         "label": "D",
+         "text": "8"
+        },
+        {
          "label": "E",
-         "text": "3"
+         "text": "2"
         },
         {
          "label": "F",
-         "text": "6"
+         "text": "−2"
         }
        ],
-       "answer": "B",
-       "explanation": "x² − 4x + 3 = 2x + k gives x² − 6x + (3 − k) = 0. Tangent means equal roots: 36 − 4(3 − k) = 0, so 24 + 4k = 0 and k = −6.",
-       "id": "esat-b-m2-20",
+       "answer": "A",
+       "explanation": "At x = a the tangent’s intercept is (a² + 2a) − a(2a + 2) = −a². Thus a = ±2 and their sum is zero.",
+       "id": "esat-b-m2-20-v2",
        "number": 20
       },
       {
@@ -9349,116 +9349,46 @@
       {
        "topic": "MM2.4",
        "difficulty": 2,
-       "stem": "A geometric series has common ratio (x − 1)/2.\n\nFor which values of x does it have a sum to infinity?",
+       "stem": "A geometric series starts with 8 and has real common ratio r. Its sum to infinity exists and exceeds 8. What is the full range of r?",
        "options": [
         {
          "label": "A",
-         "text": "−3 < x < 1"
+         "text": "0 < r < 1"
         },
         {
          "label": "B",
-         "text": "x < 3"
+         "text": "−1 < r < 0"
         },
         {
          "label": "C",
-         "text": "−1 < x < 3"
+         "text": "0 ≤ r < 1"
         },
         {
          "label": "D",
-         "text": "0 < x < 2"
+         "text": "r > 0"
         },
         {
          "label": "E",
-         "text": "−1 < x < 1"
+         "text": "r ≥ 1"
         },
         {
          "label": "F",
-         "text": "1 < x < 3"
+         "text": "−1 < r < 1"
         }
        ],
-       "answer": "C",
-       "explanation": "Need |r| < 1: −1 < (x − 1)/2 < 1, so −2 < x − 1 < 2 and −1 < x < 3.",
-       "id": "esat-b-m2-22",
+       "answer": "A",
+       "explanation": "Convergence requires −1 < r < 1. For 8/(1 − r) to exceed 8, the positive denominator must be less than 1.",
+       "id": "esat-b-m2-22-v2",
        "number": 22
       },
       {
        "topic": "MM5.4",
        "difficulty": 2,
-       "stem": "At which point do the graphs y = 2ˣ and y = 8 − 2ˣ intersect?",
+       "stem": "A value follows the rule 2^t. A second value is fixed at half the first value’s height at t = 5. At what time are the two equal?",
        "options": [
         {
          "label": "A",
-         "text": "(2, 4)"
-        },
-        {
-         "label": "B",
-         "text": "(3, 8)"
-        },
-        {
-         "label": "C",
-         "text": "(1, 2)"
-        },
-        {
-         "label": "D",
-         "text": "(2, 2)"
-        },
-        {
-         "label": "E",
-         "text": "(0, 4)"
-        },
-        {
-         "label": "F",
-         "text": "(4, 2)"
-        }
-       ],
-       "answer": "A",
-       "explanation": "2ˣ = 8 − 2ˣ gives 2 × 2ˣ = 8, so 2ˣ = 4, x = 2 and y = 4.",
-       "id": "esat-b-m2-23",
-       "number": 23
-      },
-      {
-       "topic": "MM6.4",
-       "difficulty": 3,
-       "stem": "The curve y = x³ + ax² + bx has a stationary point at (1, −4).\n\nWhat is the value of b?",
-       "options": [
-        {
-         "label": "A",
-         "text": "−11"
-        },
-        {
-         "label": "B",
-         "text": "−9"
-        },
-        {
-         "label": "C",
-         "text": "−8"
-        },
-        {
-         "label": "D",
-         "text": "−7"
-        },
-        {
-         "label": "E",
-         "text": "−5"
-        },
-        {
-         "label": "F",
-         "text": "2"
-        }
-       ],
-       "answer": "D",
-       "explanation": "y(1) = 1 + a + b = −4 and y′(1) = 3 + 2a + b = 0. Subtracting: 2 + a = 4, so a = 2 and b = −7.",
-       "id": "esat-b-m2-24",
-       "number": 24
-      },
-      {
-       "topic": "MM8.1",
-       "difficulty": 2,
-       "stem": "How many distinct real roots does x⁴ − 5x² + 4 = 0 have?",
-       "options": [
-        {
-         "label": "A",
-         "text": "0"
+         "text": "5/2"
         },
         {
          "label": "B",
@@ -9478,22 +9408,57 @@
         },
         {
          "label": "F",
-         "text": "8"
+         "text": "6"
         }
        ],
        "answer": "E",
-       "explanation": "Let u = x²: u² − 5u + 4 = 0, so u = 1 or 4. x = ±1, ±2: four roots.",
-       "id": "esat-b-m2-25",
-       "number": 25
+       "explanation": "Halving 2⁵ gives 2⁴, achieved at t = 4.",
+       "id": "esat-b-m2-23-v2",
+       "number": 23
       },
       {
-       "topic": "MM3.4",
-       "difficulty": 2,
-       "stem": "What is the shortest distance from the point (8, 7) to the circle (x − 2)² + (y + 1)² = 9?",
+       "topic": "MM6.4",
+       "difficulty": 3,
+       "stem": "The polynomial x³ − 3x² + k has a local minimum on the x-axis. What is k?",
        "options": [
         {
          "label": "A",
-         "text": "1"
+         "text": "0"
+        },
+        {
+         "label": "B",
+         "text": "−2"
+        },
+        {
+         "label": "C",
+         "text": "4"
+        },
+        {
+         "label": "D",
+         "text": "−4"
+        },
+        {
+         "label": "E",
+         "text": "2"
+        },
+        {
+         "label": "F",
+         "text": "8"
+        }
+       ],
+       "answer": "C",
+       "explanation": "The derivative is 3x(x − 2), changing from negative to positive at 2. At this input the height is 8 − 12 + k = k − 4.",
+       "id": "esat-b-m2-24-v2",
+       "number": 24
+      },
+      {
+       "topic": "MM8.1",
+       "difficulty": 2,
+       "stem": "A polynomial is the square of x² − 4. How many distinct real x-intercepts can its graph have?",
+       "options": [
+        {
+         "label": "A",
+         "text": "4"
         },
         {
          "label": "B",
@@ -9501,11 +9466,46 @@
         },
         {
          "label": "C",
-         "text": "5"
+         "text": "0"
         },
         {
          "label": "D",
-         "text": "7"
+         "text": "2"
+        },
+        {
+         "label": "E",
+         "text": "1"
+        },
+        {
+         "label": "F",
+         "text": "Infinitely many"
+        }
+       ],
+       "answer": "D",
+       "explanation": "Squaring preserves the zero set, so the only intercepts are x = −2 and x = 2.",
+       "id": "esat-b-m2-25-v2",
+       "number": 25
+      },
+      {
+       "topic": "MM3.4",
+       "difficulty": 2,
+       "stem": "Two circles have the same centre and radii 3 and 5. A line through their centre meets the larger circle at A and B. Point P is where that line meets the smaller circle nearer to A. What is PB − PA?",
+       "options": [
+        {
+         "label": "A",
+         "text": "2"
+        },
+        {
+         "label": "B",
+         "text": "5"
+        },
+        {
+         "label": "C",
+         "text": "3"
+        },
+        {
+         "label": "D",
+         "text": "6"
         },
         {
          "label": "E",
@@ -9513,12 +9513,12 @@
         },
         {
          "label": "F",
-         "text": "13"
+         "text": "8"
         }
        ],
        "answer": "D",
-       "explanation": "Centre (2, −1), radius 3. Distance from (8, 7) to the centre = √(36 + 64) = 10. Shortest distance to the circle = 10 − 3 = 7.",
-       "id": "esat-b-m2-26",
+       "explanation": "The two distances are PA = 5 − 3 and PB = 5 + 3. Their difference is 6.",
+       "id": "esat-b-m2-26-v2",
        "number": 26
       },
       {
