@@ -113,6 +113,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.exam-pearson {
+  font-family: Tahoma, Arial, Helvetica, sans-serif;
+}
+
+.exam-bluebook {
+  font-family: 'Roboto', Arial, sans-serif;
+}
+
+:is(.exam-pearson, .exam-bluebook) :is(
+  .font-display, .font-serif-editorial, .font-serif-passage, .font-mono-tabular,
+  .font-sans, code, kbd, pre, samp, [font-family]
+) {
+  font-family: inherit;
+}
+
+.exam-bluebook .exam-bluebook-content {
+  font-family: 'Noto Serif', Georgia, serif;
+}
+
 .studio-kicker {
   font-family: var(--font);
   font-size: 11px;

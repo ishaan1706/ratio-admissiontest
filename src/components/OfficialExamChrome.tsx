@@ -83,7 +83,7 @@ export const PearsonVueShell: React.FC<PearsonVueShellProps> = ({
   const flaggedCount = navItems.filter((n) => n.flagged).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A] font-sans select-text">
+    <div className="exam-pearson fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A] select-text">
       {/* Top Pearson VUE Blue Header Bar */}
       <header className={`${barBg} text-white px-4 sm:px-6 h-12 flex items-center justify-between gap-3 shrink-0 shadow-sm`}>
         <div className="flex items-center gap-3 min-w-0">
@@ -293,7 +293,7 @@ export const BluebookShell: React.FC<BluebookShellProps> = ({
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#1E1E1E] font-sans select-text">
+    <div className="exam-bluebook fixed inset-0 z-50 flex flex-col bg-white text-[#1E1E1E] select-text">
       {/* Bluebook Top Bar */}
       <header className="bg-[#F8FAFC] border-b border-dashed border-[#CBD5E1] px-4 sm:px-6 py-2.5 grid grid-cols-3 items-center shrink-0">
         {/* Left: Section & Module */}

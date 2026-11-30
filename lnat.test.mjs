@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 let vite;
@@ -24,6 +26,34 @@ before(async () => {
 });
 
 after(async () => vite?.close());
+
+test('mock exam frames select their exam typography rather than the site fonts', async () => {
+  const { PearsonVueShell, BluebookShell } = await vite.ssrLoadModule('/src/components/OfficialExamChrome.tsx');
+  const { ExamSimulator } = await vite.ssrLoadModule('/src/components/ExamSimulator.tsx');
+  const { LnatMockEssay } = await vite.ssrLoadModule('/src/components/LnatMockEssay.tsx');
+  const noop = () => {};
+  const chrome = {
+    questionIndex: 0, totalQuestions: 1, secondsLeft: 60, navItems: [],
+    onJump: noop, onPrev: noop, onNext: noop, onFinish: noop, onExit: noop,
+  };
+  const render = (Component, props) => renderToStaticMarkup(createElement(Component, props));
+  assert.match(render(PearsonVueShell, {
+    ...chrome, examLabel: 'UCAT', sectionLabel: 'Verbal Reasoning', isFlagged: false, onToggleFlag: noop,
+  }), /^<div class="exam-pearson\s/);
+  assert.match(render(BluebookShell, {
+    ...chrome, sectionTitle: 'Reading and Writing',
+  }), /^<div class="exam-bluebook\s/);
+
+  const mock = passages.LNAT_MOCKS[0];
+  assert.match(render(ExamSimulator, {
+    config: {
+      mode: 'mock', label: mock.label, timeLimitSeconds: 5700,
+      passageIds: mock.passages.map(({ id }) => id),
+    },
+    onExit: noop, onComplete: noop,
+  }), /^<div class="exam-pearson\s/);
+  assert.match(render(LnatMockEssay, { paper: mock.essay, onComplete: noop }), /^<div class="exam-pearson\s/);
+});
 
 test('each full LNAT mock has 12 passages, 42 questions and a separate three-prompt essay paper', () => {
   assert.equal(passages.LNAT_MOCKS.length, 2);
