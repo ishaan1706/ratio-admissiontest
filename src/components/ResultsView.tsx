@@ -140,7 +140,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 pb-24 md:pb-12">
+    <div className="exam-pearson max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8 pb-24 md:pb-12">
       {/* Top Shareable Readiness Card */}
       <section className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
         <div className="h-1.5 bg-[var(--accent)]" />

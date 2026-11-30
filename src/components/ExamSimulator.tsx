@@ -225,7 +225,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   // Official Pearson-style Review Screen
   if (showReviewScreen) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6 pb-20">
+      <div className="exam-pearson max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6 pb-20">
         <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
           <div className="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between">
             <div>
@@ -321,7 +321,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A]">
+    <div className="exam-pearson fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A]">
       {/* Official Pearson VUE LNAT Top Blue Bar */}
       <div className="shrink-0 bg-[#005A9C] text-white px-4 sm:px-6 h-12 flex items-center justify-between gap-2 shadow-sm">
         <div className="flex items-center gap-2.5 min-w-0">

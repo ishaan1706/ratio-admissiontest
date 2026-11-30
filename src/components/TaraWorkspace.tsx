@@ -348,7 +348,7 @@ export const TaraWorkspace: React.FC<TaraWorkspaceProps> = ({
       const wc = essayBody.trim() ? essayBody.trim().split(/\s+/).length : 0;
 
       return (
-        <div className="space-y-6">
+        <div className="exam-pearson space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] pb-3 text-xs font-mono-tabular">
             <span className="text-[var(--text-muted)]">
               {mock.title} · {mod.title} · Unscored · Max {wordLimit} words
@@ -454,7 +454,7 @@ export const TaraWorkspace: React.FC<TaraWorkspaceProps> = ({
     if (finished) {
       const correct = questions.filter((q) => answers[q.id] === q.answer).length;
       return (
-        <div className="space-y-8">
+        <div className="exam-pearson space-y-8">
           <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">

@@ -456,7 +456,7 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
         (activeRun.extraTime ? currentSection.extraTime25Seconds : currentSection.testSeconds) / 60
       );
       return (
-        <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A] font-sans">
+        <div className="exam-pearson fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A]">
           <header className="bg-[#005A9C] text-white px-6 h-12 flex items-center justify-between text-sm">
             <span className="font-semibold">
               UCAT — Pearson VUE · Subtest {activeRun.sectionIdx + 1} of {activeRun.sections.length}
@@ -539,7 +539,7 @@ export const UcatWorkspace: React.FC<UcatWorkspaceProps> = ({
           : null;
 
       return (
-        <div className="space-y-8">
+        <div className="exam-pearson space-y-8">
           <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>

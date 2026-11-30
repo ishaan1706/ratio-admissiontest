@@ -246,7 +246,7 @@ export const EsatWorkspace: React.FC<EsatWorkspaceProps> = ({
       });
 
       return (
-        <div className="space-y-8">
+        <div className="exam-pearson space-y-8">
           <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">

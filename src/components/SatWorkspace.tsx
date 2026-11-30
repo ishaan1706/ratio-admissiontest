@@ -442,7 +442,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
     const mins = Math.floor(secondsLeft / 60);
     const secs = secondsLeft % 60;
     return (
-      <div className="fixed inset-0 z-50 bg-[#0F172A] text-white flex flex-col items-center justify-center p-6 text-center space-y-6">
+      <div className="exam-bluebook fixed inset-0 z-50 bg-[#0F172A] text-white flex flex-col items-center justify-center p-6 text-center space-y-6">
         <div className="text-xs font-mono-tabular uppercase tracking-widest text-blue-300">
           {adaptiveForm.mock.title} · Section Break
         </div>
@@ -484,7 +484,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
     const mathTotal = mathMods.reduce((s, c) => s + c.operationalTotal, 0);
 
     return (
-      <div className="space-y-8">
+      <div className="exam-bluebook space-y-8">
         <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -579,7 +579,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
                         </span>
                       </div>
                     </div>
-                    <div className="text-sm text-[var(--ink)] font-medium">{q.question}</div>
+                    <div className="exam-bluebook-content text-sm text-[var(--ink)] font-medium">{q.question}</div>
                     <p className="text-[var(--text-muted)] leading-relaxed">{q.explanation}</p>
                   </div>
                 );
@@ -597,7 +597,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
     if (finished) {
       const correct = qs.filter((q) => isSatAnswerCorrect(q, answers[q.id])).length;
       return (
-        <div className="space-y-8">
+        <div className="exam-bluebook space-y-8">
           <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-xs font-mono-tabular uppercase tracking-wider text-[var(--accent)]">
@@ -663,8 +663,8 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
                       {isRight ? 'Correct' : `Your answer: ${userVal ?? '—'}`}
                     </span>
                   </div>
-                  <div className="text-sm text-[var(--ink)] font-medium">{q.question}</div>
-                  <div className="text-xs text-[var(--accent)]">Correct: {correctLabel}</div>
+                  <div className="exam-bluebook-content text-sm text-[var(--ink)] font-medium">{q.question}</div>
+                  <div className="text-xs text-[var(--accent)]">Correct: <span className="exam-bluebook-content">{correctLabel}</span></div>
                   <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                     {q.explanation}
                   </p>
@@ -732,9 +732,9 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
         >
           {/* Left Pane: Passage / Paired Texts / Notes / Table */}
           {hasStimulus && (
-            <div className="p-6 sm:p-10 space-y-5 overflow-y-auto bg-white">
+            <div className="exam-bluebook-content p-6 sm:p-10 space-y-5 overflow-y-auto bg-white">
               {q.passage && (
-                <div className="font-serif-passage text-[16px] text-[#1E1E1E] whitespace-pre-line leading-[1.75]">
+                <div className="text-[16px] text-[#1E1E1E] whitespace-pre-line leading-[1.75]">
                   {renderPassageWithUnderline(q.passage, q.underlined)}
                 </div>
               )}
@@ -746,7 +746,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
                       <div className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
                         {t.label}
                       </div>
-                      <p className="font-serif-passage text-sm text-[#1E1E1E] leading-relaxed">
+                      <p className="text-sm text-[#1E1E1E] leading-relaxed">
                         {t.body}
                       </p>
                     </div>
@@ -819,7 +819,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
               <span className="text-[11px] font-medium text-[#64748B]">{q.skill}</span>
             </div>
 
-            <div className="text-[15px] font-medium text-[#111827] whitespace-pre-line leading-relaxed">
+            <div className="exam-bluebook-content text-[15px] font-medium text-[#111827] whitespace-pre-line leading-relaxed">
               {q.question}
             </div>
 
@@ -847,7 +847,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
                       >
                         {opt.letter}
                       </span>
-                      <span className="text-sm leading-relaxed">{opt.text}</span>
+                      <span className="exam-bluebook-content text-sm leading-relaxed">{opt.text}</span>
                     </button>
                   );
                 })}

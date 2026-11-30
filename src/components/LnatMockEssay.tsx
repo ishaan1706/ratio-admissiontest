@@ -42,7 +42,7 @@ export function LnatMockEssay({ paper, onComplete }: LnatMockEssayProps) {
     .join(':');
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A]">
+    <div className="exam-pearson fixed inset-0 z-50 flex flex-col bg-white text-[#1A1A1A]">
       <header className="shrink-0 bg-[#005A9C] text-white px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
         <h1 className="text-sm font-semibold">LNAT — Section B</h1>
         <span className="font-mono-tabular text-sm" aria-label={`Time remaining: ${clock}`}>{clock} left</span>
