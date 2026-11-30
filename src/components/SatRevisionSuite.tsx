@@ -24,6 +24,7 @@ import studyPlansMd from '../data/packs/sat-suite/study-plans.md?raw';
 import collegeBoardAlignmentMd from '../data/packs/sat-suite/college-board-alignment.md?raw';
 import satRevisionGuideMd from '../data/packs/sat/sat-revision-guide.md?raw';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { SatDesmos } from './SatDesmos';
 
 interface OfficialSkillResource {
   id: string;
@@ -607,7 +608,8 @@ export const SatQuestionBankView: React.FC<{
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <SatDesmos available={q.section === 'math'} />
               <button
                 type="button"
                 onClick={() => onOpenLesson(q.skill)}
