@@ -506,7 +506,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                 Question {currentIndex + 1} of {slots.length}
               </span>
               <span className="px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--border)] font-medium">
-                {question.difficulty} · {question.skill}
+                {config.mode === 'drill' ? `Level ${question.practiceLevel}/5` : question.difficulty} · {question.skill}
               </span>
             </div>
 

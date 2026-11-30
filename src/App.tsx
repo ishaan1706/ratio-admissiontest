@@ -11,6 +11,7 @@ import {
 import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from './data/passages';
 import { TEST_BY_ID, TestId } from './data/allTests';
 import { fetchAttempts, fetchEssays, mergeLnatHistory, saveAttempt, saveEssay } from './lib/api';
+import type { PracticeDifficulty } from './lib/practiceDifficulty';
 import {
   RatioUser,
   fetchSession,
@@ -201,26 +202,23 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleStartPassage = (passage: LnatPassage) => {
+  const handleStartPassage = (passage: LnatPassage, questions: LnatQuestion[], difficulty: PracticeDifficulty) => {
     handleStartExam({
       mode: 'drill',
-      label: passage.title,
-      timeLimitSeconds: Math.max(8, passage.questions.length * 2 + 2) * 60,
+      label: difficulty === 'all' ? passage.title : `${passage.title} · Level ${difficulty}`,
+      timeLimitSeconds: Math.max(8, questions.length * 2 + 2) * 60,
       passageIds: [passage.id],
+      questionIds: questions.map((question) => question.id),
     });
   };
 
-  const handleStartSkill = (skill: LnatSkill) => {
-    const relevantIds = PASSAGES.filter((p) => p.questions.some((q) => q.skill === skill)).map(
-      (p) => p.id
-    );
-    const count = ALL_QUESTIONS.filter((q) => q.skill === skill).length;
+  const handleStartSkill = (skill: LnatSkill, questions: LnatQuestion[], difficulty: PracticeDifficulty) => {
     handleStartExam({
       mode: 'drill',
-      label: `Skill Drill: ${skill}`,
-      timeLimitSeconds: Math.max(10, Math.round(count * 2.5)) * 60,
-      passageIds: relevantIds,
-      skillFilter: skill,
+      label: `Skill Drill: ${skill}${difficulty === 'all' ? '' : ` · Level ${difficulty}`}`,
+      timeLimitSeconds: Math.max(10, Math.round(questions.length * 2.5)) * 60,
+      passageIds: [...new Set(questions.map((question) => question.passageId))],
+      questionIds: questions.map((question) => question.id),
     });
   };
 

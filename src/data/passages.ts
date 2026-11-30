@@ -20,6 +20,7 @@ const CORE_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p1-q1',
+        practiceLevel: 3,
         passageId: 'p1-algorithmic-sentencing',
         stem: 'Which of the following best expresses the author’s main argument?',
         skill: 'Main Argument',
@@ -58,6 +59,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p1-q2',
+        practiceLevel: 2,
         passageId: 'p1-algorithmic-sentencing',
         stem: 'In paragraph 2, why does the author say an algorithm "launders" human bias?',
         skill: 'Tone & Attitude',
@@ -96,6 +98,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p1-q3',
+        practiceLevel: 4,
         passageId: 'p1-algorithmic-sentencing',
         stem: 'What does paragraph 3 imply about the claim that risk scores are "merely advisory"?',
         skill: 'Inference',
@@ -134,6 +137,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p1-q4',
+        practiceLevel: 5,
         passageId: 'p1-algorithmic-sentencing',
         stem: 'Which of the following plays the same structural role in paragraph 4 as sentencing guidelines do for the author’s argument?',
         skill: 'Structure & Evidence',
@@ -188,6 +192,7 @@ const CORE_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p2-q1',
+        practiceLevel: 4,
         passageId: 'p2-compulsory-voting',
         stem: 'Which assumption underlies the proponents’ argument summarised in paragraph 1?',
         skill: 'Assumption & Flaw',
@@ -226,6 +231,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p2-q2',
+        practiceLevel: 2,
         passageId: 'p2-compulsory-voting',
         stem: 'Why does the author mention "donkey voting" in paragraph 2?',
         skill: 'Structure & Evidence',
@@ -264,6 +270,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p2-q3',
+        practiceLevel: 4,
         passageId: 'p2-compulsory-voting',
         stem: 'According to paragraph 3, why is adding a "none of the above" option insufficient to resolve the author’s objection of principle?',
         skill: 'Inference',
@@ -302,6 +309,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p2-q4',
+        practiceLevel: 4,
         passageId: 'p2-compulsory-voting',
         stem: 'Which phrase best captures the author’s attitude towards low voter turnout?',
         skill: 'Tone & Attitude',
@@ -356,6 +364,7 @@ const CORE_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p3-q1',
+        practiceLevel: 1,
         passageId: 'p3-right-to-be-forgotten',
         stem: 'According to paragraph 2, what do American critics of the "right to be forgotten" overlook?',
         skill: 'Inference',
@@ -394,6 +403,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p3-q2',
+        practiceLevel: 3,
         passageId: 'p3-right-to-be-forgotten',
         stem: 'What is the "structural flaw" in the European model identified in paragraph 3?',
         skill: 'Main Argument',
@@ -432,6 +442,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p3-q3',
+        practiceLevel: 3,
         passageId: 'p3-right-to-be-forgotten',
         stem: 'Why does the author refer to "statutes governing spent convictions" in paragraph 4?',
         skill: 'Structure & Evidence',
@@ -486,6 +497,7 @@ const CORE_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p4-q1',
+        practiceLevel: 4,
         passageId: 'p4-carbon-tariffs',
         stem: 'Which of the following best describes the author’s response to the argument that "climate physics is indifferent to historical grievances" (paragraph 3)?',
         skill: 'Tone & Attitude',
@@ -524,6 +536,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p4-q2',
+        practiceLevel: 3,
         passageId: 'p4-carbon-tariffs',
         stem: 'What is the primary purpose of paragraph 4 within the passage as a whole?',
         skill: 'Structure & Evidence',
@@ -562,6 +575,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p4-q3',
+        practiceLevel: 3,
         passageId: 'p4-carbon-tariffs',
         stem: 'Which of the following can most safely be inferred from paragraph 2?',
         skill: 'Inference',
@@ -616,6 +630,7 @@ const CORE_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p5-q1',
+        practiceLevel: 2,
         passageId: 'p5-campus-neutrality',
         stem: 'According to paragraph 2, how can an official university statement chill academic freedom even without formal disciplinary penalties?',
         skill: 'Inference',
@@ -654,6 +669,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p5-q2',
+        practiceLevel: 3,
         passageId: 'p5-campus-neutrality',
         stem: 'How does the author handle the sceptics’ objection about endowment investments in paragraph 3?',
         skill: 'Structure & Evidence',
@@ -692,6 +708,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p5-q3',
+        practiceLevel: 3,
         passageId: 'p5-campus-neutrality',
         stem: 'What is the "impossible calculus of selective outrage" described in paragraph 4?',
         skill: 'Main Argument',
@@ -730,6 +747,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p5-q4',
+        practiceLevel: 5,
         passageId: 'p5-campus-neutrality',
         stem: 'Which of the following would the author be most likely to support under the Kalven Report principle?',
         skill: 'Assumption & Flaw',
@@ -784,6 +802,7 @@ const CORE_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p6-q1',
+        practiceLevel: 5,
         passageId: 'p6-gene-editing-consent',
         stem: 'Why does the author claim in paragraph 2 that the consent objection "proves both too much and too little"?',
         skill: 'Assumption & Flaw',
@@ -822,6 +841,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p6-q2',
+        practiceLevel: 1,
         passageId: 'p6-gene-editing-consent',
         stem: 'What is the primary reason the author supports strict international moratoria on heritable gene editing at present?',
         skill: 'Inference',
@@ -860,6 +880,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p6-q3',
+        practiceLevel: 3,
         passageId: 'p6-gene-editing-consent',
         stem: 'Which of the following best summarises the concern raised in paragraph 3?',
         skill: 'Main Argument',
@@ -898,6 +919,7 @@ const CORE_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p6-q4',
+        practiceLevel: 3,
         passageId: 'p6-gene-editing-consent',
         stem: 'Which word best describes the author’s overall tone in the passage?',
         skill: 'Tone & Attitude',

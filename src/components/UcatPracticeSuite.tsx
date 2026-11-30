@@ -15,7 +15,9 @@ import {
   UcatBankQuestion,
   UcatSubtest,
 } from '../data/packs/ucat-practice/ucatExtras';
+import { matchesPracticeDifficulty, type PracticeDifficulty } from '../lib/practiceDifficulty';
 import { UcatBasicCalculator } from './ExamRevisionTools';
+import { PracticeDifficultyPicker } from './PracticeDifficultyPicker';
 import { UcatChartVisual, UcatVennVisual } from './UcatVisuals';
 import { GenericAttempt } from './TestWorkspace';
 
@@ -235,7 +237,7 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
   const [store, setStore] = useState<UcatPracticeStore>(() => loadUcatPracticeStore());
   const [subtestFilter, setSubtestFilter] = useState<'ALL' | UcatSubtest>('ALL');
   const [subtypeFilter, setSubtypeFilter] = useState<string>('ALL');
-  const [diffFilter, setDiffFilter] = useState<0 | 1 | 2 | 3>(0);
+  const [diffFilter, setDiffFilter] = useState<PracticeDifficulty>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'unseen' | 'missed'>('all');
   const [countChoice, setCountChoice] = useState<5 | 10 | 20>(10);
   const [timedMode, setTimedMode] = useState(true);
@@ -327,7 +329,7 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
     return UCAT_BANK.questions.filter((q) => {
       if (subtestFilter !== 'ALL' && q.subtest !== subtestFilter) return false;
       if (subtypeFilter !== 'ALL' && q.subtype !== subtypeFilter) return false;
-      if (diffFilter !== 0 && q.difficulty !== diffFilter) return false;
+      if (!matchesPracticeDifficulty(q.difficulty, diffFilter)) return false;
       const rec = store.items[q.id];
       if (statusFilter === 'unseen' && rec) return false;
       if (statusFilter === 'missed' && (!rec || !rec.inQueue)) return false;
@@ -696,7 +698,7 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
           <div className="p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[var(--text-muted)]">
               <span>Target pace: {Math.round(q.targetSeconds * (session.extraTime25 ? 1.25 : 1))}s</span>
-              <span>Difficulty {q.difficulty}/3</span>
+              <span>Level {q.difficulty}/5</span>
             </div>
             <div className="text-sm sm:text-[15px] font-medium text-[var(--ink)] whitespace-pre-line leading-relaxed">
               {q.stem}
@@ -1031,8 +1033,10 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
           ))}
         </div>
 
-        {/* Subtype + Difficulty + Status + Mode */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <PracticeDifficultyPicker value={diffFilter} onChange={setDiffFilter} />
+
+        {/* Subtype + Status + Mode */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           <label className="space-y-1">
             <span className="text-[11px] font-mono-tabular text-[var(--text-muted)] uppercase">
               Question Subtype
@@ -1048,22 +1052,6 @@ export const UcatPracticeSuite: React.FC<UcatPracticeSuiteProps> = ({
                   {st}
                 </option>
               ))}
-            </select>
-          </label>
-
-          <label className="space-y-1">
-            <span className="text-[11px] font-mono-tabular text-[var(--text-muted)] uppercase">
-              Difficulty
-            </span>
-            <select
-              value={diffFilter}
-              onChange={(e) => setDiffFilter(Number(e.target.value) as 0 | 1 | 2 | 3)}
-              className="w-full px-3 py-2 border border-[var(--rule)] bg-[var(--bg)] text-[var(--ink)]"
-            >
-              <option value={0}>All levels</option>
-              <option value={1}>Level 1 · Foundation</option>
-              <option value={2}>Level 2 · Exam Standard</option>
-              <option value={3}>Level 3 · High-Decile Stretch</option>
             </select>
           </label>
 

@@ -17,6 +17,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p7-q1',
+        practiceLevel: 3,
         passageId: 'p7-judicial-review',
         stem: 'Which of the following best summarises the author’s central argument?',
         skill: 'Main Argument',
@@ -55,6 +56,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p7-q2',
+        practiceLevel: 3,
         passageId: 'p7-judicial-review',
         stem: 'What is the logical function of the concession "There is some force to that observation" in paragraph 3?',
         skill: 'Structure & Evidence',
@@ -93,6 +95,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p7-q3',
+        practiceLevel: 4,
         passageId: 'p7-judicial-review',
         stem: 'Which unstated assumption underpins the critics’ argument as presented in paragraph 1?',
         skill: 'Assumption & Flaw',
@@ -131,6 +134,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p7-q4',
+        practiceLevel: 4,
         passageId: 'p7-judicial-review',
         stem: 'What can most reliably be inferred from paragraph 4 about why an executive might favour vague statutory powers?',
         skill: 'Inference',
@@ -185,6 +189,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p8-q1',
+        practiceLevel: 2,
         passageId: 'p8-historical-monuments',
         stem: 'Why does the author compare a statue to "a footnote in a monograph" in paragraph 1?',
         skill: 'Tone & Attitude',
@@ -223,6 +228,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p8-q2',
+        practiceLevel: 2,
         passageId: 'p8-historical-monuments',
         stem: 'According to paragraph 3, what is the specific merit of relocating a statue to a museum or adding frank contextual plaques?',
         skill: 'Inference',
@@ -261,6 +267,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p8-q3',
+        practiceLevel: 4,
         passageId: 'p8-historical-monuments',
         stem: 'Which of the following would the author most likely agree with?',
         skill: 'Main Argument',
@@ -315,6 +322,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p9-q1',
+        practiceLevel: 2,
         passageId: 'p9-pharmaceutical-patents',
         stem: 'Why does the author describe the pharmaceutical patent as "paradoxical" in paragraph 1?',
         skill: 'Inference',
@@ -353,6 +361,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p9-q2',
+        practiceLevel: 1,
         passageId: 'p9-pharmaceutical-patents',
         stem: 'Which of the following is an example of "evergreening" as defined in paragraph 2?',
         skill: 'Inference',
@@ -391,6 +400,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p9-q3',
+        practiceLevel: 3,
         passageId: 'p9-pharmaceutical-patents',
         stem: 'According to paragraph 3, what condition would have to be met for abolishing drug patents not to shrink the pipeline of new therapies?',
         skill: 'Assumption & Flaw',
@@ -429,6 +439,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p9-q4',
+        practiceLevel: 4,
         passageId: 'p9-pharmaceutical-patents',
         stem: 'Which best describes the author’s overall tone towards the current pharmaceutical patent system?',
         skill: 'Tone & Attitude',
@@ -483,6 +494,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p10-q1',
+        practiceLevel: 2,
         passageId: 'p10-urban-congestion',
         stem: 'What is the "quiet blind spot" referred to in paragraph 1?',
         skill: 'Inference',
@@ -521,6 +533,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p10-q2',
+        practiceLevel: 2,
         passageId: 'p10-urban-congestion',
         stem: 'Why does the author cite Stockholm and London in paragraph 4?',
         skill: 'Structure & Evidence',
@@ -559,6 +572,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p10-q3',
+        practiceLevel: 4,
         passageId: 'p10-urban-congestion',
         stem: 'Which policy would the author be MOST likely to criticise?',
         skill: 'Main Argument',
@@ -613,6 +627,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p11-q1',
+        practiceLevel: 3,
         passageId: 'p11-art-forgery',
         stem: 'What is the purpose of the love-letter analogy in paragraph 2?',
         skill: 'Structure & Evidence',
@@ -651,6 +666,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p11-q2',
+        practiceLevel: 2,
         passageId: 'p11-art-forgery',
         stem: 'According to paragraph 3, what fundamentally separates a master forgery from an original Vermeer?',
         skill: 'Inference',
@@ -689,6 +705,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p11-q3',
+        practiceLevel: 4,
         passageId: 'p11-art-forgery',
         stem: 'How does the author respond in paragraph 4 to the charge that caring about authenticity is "mere snobbery"?',
         skill: 'Main Argument',
@@ -743,6 +760,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p12-q1',
+        practiceLevel: 3,
         passageId: 'p12-whistleblowing',
         stem: 'Which of the following best describes the author’s position on institutional confidentiality?',
         skill: 'Main Argument',
@@ -781,6 +799,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p12-q2',
+        practiceLevel: 2,
         passageId: 'p12-whistleblowing',
         stem: 'Why does the author criticise laws that contain no public-interest defence in paragraph 3?',
         skill: 'Assumption & Flaw',
@@ -819,6 +838,7 @@ export const EXTRA_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p12-q3',
+        practiceLevel: 4,
         passageId: 'p12-whistleblowing',
         stem: 'Under the framework proposed in paragraph 4, which disclosure would have the STRONGEST claim to legal protection?',
         skill: 'Inference',
@@ -876,6 +896,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p13-q1',
+        practiceLevel: 2,
         passageId: 'p13-field-guide',
         stem: 'In context, what does Pell mean by a book “without a key”?',
         skill: 'Inference',
@@ -893,6 +914,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p13-q2',
+        practiceLevel: 3,
         passageId: 'p13-field-guide',
         stem: 'What does the example of the neighbours contribute to the review?',
         skill: 'Structure & Evidence',
@@ -910,6 +932,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p13-q3',
+        practiceLevel: 4,
         passageId: 'p13-field-guide',
         stem: 'How does the last sentence qualify the recommendation?',
         skill: 'Tone & Attitude',
@@ -927,6 +950,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p13-q4',
+        practiceLevel: 4,
         passageId: 'p13-field-guide',
         stem: 'Which judgement best fits the review as a whole?',
         skill: 'Main Argument',
@@ -960,6 +984,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p14-q1',
+        practiceLevel: 1,
         passageId: 'p14-clock-room',
         stem: 'Why could a laundry worker be surprised to lose the extra penny?',
         skill: 'Inference',
@@ -977,6 +1002,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p14-q2',
+        practiceLevel: 5,
         passageId: 'p14-clock-room',
         stem: 'Which later finding would most weaken the narrator’s account of why the council reset the clock?',
         skill: 'Assumption & Flaw',
@@ -994,6 +1020,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p14-q3',
+        practiceLevel: 4,
         passageId: 'p14-clock-room',
         stem: 'Which interpretation of Senn’s history would the narrator be most likely to reject?',
         skill: 'Main Argument',
@@ -1028,6 +1055,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p15-q1',
+        practiceLevel: 2,
         passageId: 'p15-reading-the-foam',
         stem: 'Why does the writer introduce leaves collecting by a kerb?',
         skill: 'Structure & Evidence',
@@ -1045,6 +1073,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p15-q2',
+        practiceLevel: 4,
         passageId: 'p15-reading-the-foam',
         stem: 'Which result would most strengthen the claim that a particular harbour discharge produced the foam?',
         skill: 'Assumption & Flaw',
@@ -1062,6 +1091,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p15-q3',
+        practiceLevel: 3,
         passageId: 'p15-reading-the-foam',
         stem: 'All of the following are consistent with the passage EXCEPT which one?',
         skill: 'Inference',
@@ -1079,6 +1109,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p15-q4',
+        practiceLevel: 5,
         passageId: 'p15-reading-the-foam',
         stem: 'Which example most closely parallels the error of looking for a pipe directly inland from the foam’s thickest point?',
         skill: 'Assumption & Flaw',
@@ -1113,6 +1144,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p16-q1',
+        practiceLevel: 2,
         passageId: 'p16-spare-key',
         stem: 'What is the “question” the narrator did not have to ask?',
         skill: 'Inference',
@@ -1130,6 +1162,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p16-q2',
+        practiceLevel: 4,
         passageId: 'p16-spare-key',
         stem: 'What difference between the keys matters most to the narrator?',
         skill: 'Inference',
@@ -1147,6 +1180,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p16-q3',
+        practiceLevel: 5,
         passageId: 'p16-spare-key',
         stem: 'What does the return to the bowl in the ending chiefly accomplish?',
         skill: 'Structure & Evidence',
@@ -1180,6 +1214,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p17-q1',
+        practiceLevel: 3,
         passageId: 'p17-quiet-office',
         stem: 'Why is “the town’s published state of mind” a comic description?',
         skill: 'Tone & Attitude',
@@ -1197,6 +1232,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p17-q2',
+        practiceLevel: 4,
         passageId: 'p17-quiet-office',
         stem: 'What is the central flaw in the Office’s comparison of the two districts?',
         skill: 'Assumption & Flaw',
@@ -1214,6 +1250,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p17-q3',
+        practiceLevel: 1,
         passageId: 'p17-quiet-office',
         stem: 'What does “a sequence of events” refer to most directly?',
         skill: 'Inference',
@@ -1231,6 +1268,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p17-q4',
+        practiceLevel: 5,
         passageId: 'p17-quiet-office',
         stem: 'Which proposed “improvement” most closely extends the satire’s target?',
         skill: 'Main Argument',
@@ -1264,6 +1302,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p18-q1',
+        practiceLevel: 3,
         passageId: 'p18-lantern-path',
         stem: 'What is the role of the example of storm damage in the appellate court’s reasoning?',
         skill: 'Structure & Evidence',
@@ -1281,6 +1320,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p18-q2',
+        practiceLevel: 5,
         passageId: 'p18-lantern-path',
         stem: 'Which finding at the new hearing would most support retaining the locked gates under the appellate court’s interpretation?',
         skill: 'Assumption & Flaw',
@@ -1298,6 +1338,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p18-q3',
+        practiceLevel: 2,
         passageId: 'p18-lantern-path',
         stem: 'Which result did the residents obtain from the appellate court?',
         skill: 'Inference',
@@ -1331,6 +1372,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p19-q1',
+        practiceLevel: 3,
         passageId: 'p19-market-letters',
         stem: 'Which proposition do Adair and Marsh both accept?',
         skill: 'Main Argument',
@@ -1348,6 +1390,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p19-q2',
+        practiceLevel: 3,
         passageId: 'p19-market-letters',
         stem: 'What is Marsh doing with the observation that people do not “hear minutes”?',
         skill: 'Tone & Attitude',
@@ -1365,6 +1408,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p19-q3',
+        practiceLevel: 5,
         passageId: 'p19-market-letters',
         stem: 'Which proposal would best meet the main practical concerns raised in both letters?',
         skill: 'Assumption & Flaw',
@@ -1382,6 +1426,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p19-q4',
+        practiceLevel: 3,
         passageId: 'p19-market-letters',
         stem: 'Which statement about the unnamed customer is best supported?',
         skill: 'Inference',
@@ -1415,6 +1460,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p20-q1',
+        practiceLevel: 4,
         passageId: 'p20-seats',
         stem: 'What does the man’s answer about the stool suggest he considers sufficient to explain returning it?',
         skill: 'Inference',
@@ -1432,6 +1478,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p20-q2',
+        practiceLevel: 2,
         passageId: 'p20-seats',
         stem: 'Which observation first gives the narrator a reason to reconsider the idea that seating is governed by courtesy towards particular people?',
         skill: 'Structure & Evidence',
@@ -1449,6 +1496,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p20-q3',
+        practiceLevel: 5,
         passageId: 'p20-seats',
         stem: 'What does the ending imply about the two entries in the notebook?',
         skill: 'Main Argument',
@@ -1482,6 +1530,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p21-q1',
+        practiceLevel: 4,
         passageId: 'p21-missing-scene',
         stem: 'What is the chief function of the exhibition episode in the critic’s argument?',
         skill: 'Structure & Evidence',
@@ -1499,6 +1548,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p21-q2',
+        practiceLevel: 4,
         passageId: 'p21-missing-scene',
         stem: 'Which of the following is NOT part of the critic’s account of the ending?',
         skill: 'Inference',
@@ -1516,6 +1566,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p21-q3',
+        practiceLevel: 5,
         passageId: 'p21-missing-scene',
         stem: 'Why does the critic call the ending “more severe” rather than “generous”?',
         skill: 'Tone & Attitude',
@@ -1533,6 +1584,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p21-q4',
+        practiceLevel: 5,
         passageId: 'p21-missing-scene',
         stem: 'Which situation best parallels the critic’s second-viewing interpretation of the siblings’ recollections?',
         skill: 'Assumption & Flaw',
@@ -1567,6 +1619,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p22-q1',
+        practiceLevel: 3,
         passageId: 'p22-repair-desk',
         stem: 'Which of the following is NOT established by the figures given?',
         skill: 'Inference',
@@ -1584,6 +1637,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p22-q2',
+        practiceLevel: 4,
         passageId: 'p22-repair-desk',
         stem: 'Why might omitting jobs still waiting for a visit distort the reported medians?',
         skill: 'Assumption & Flaw',
@@ -1601,6 +1655,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p22-q3',
+        practiceLevel: 5,
         passageId: 'p22-repair-desk',
         stem: 'Which follow-up result would best support the idea that the desk improved access, even if scheduling did not speed up?',
         skill: 'Assumption & Flaw',
@@ -1636,6 +1691,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p23-q1',
+        practiceLevel: 1,
         passageId: 'p23-reading-room',
         stem: 'What concern does the chair identify as shared by Bell and Fell?',
         skill: 'Main Argument',
@@ -1653,6 +1709,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p23-q2',
+        practiceLevel: 3,
         passageId: 'p23-reading-room',
         stem: 'In Bell’s words, what does the phrase “stop listening out for what might happen” convey?',
         skill: 'Inference',
@@ -1670,6 +1727,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p23-q3',
+        practiceLevel: 4,
         passageId: 'p23-reading-room',
         stem: 'Which finding would most directly weaken Fell’s objection to giving the hall groups fixed bookings?',
         skill: 'Assumption & Flaw',
@@ -1687,6 +1745,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p23-q4',
+        practiceLevel: 5,
         passageId: 'p23-reading-room',
         stem: 'How does the chair’s final contribution change the question for the hearing?',
         skill: 'Structure & Evidence',
@@ -1720,6 +1779,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
     questions: [
       {
         id: 'p24-q1',
+        practiceLevel: 4,
         passageId: 'p24-counter-a',
         stem: 'Which inference about the supervisor is best supported?',
         skill: 'Inference',
@@ -1737,6 +1797,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p24-q2',
+        practiceLevel: 5,
         passageId: 'p24-counter-a',
         stem: 'What is the effect of ending with the soundless tray?',
         skill: 'Tone & Attitude',
@@ -1754,6 +1815,7 @@ export const FULL_MOCK_PASSAGES: LnatPassage[] = [
       },
       {
         id: 'p24-q3',
+        practiceLevel: 5,
         passageId: 'p24-counter-a',
         stem: 'Which view is most strongly implied by the details the narrator chooses to include?',
         skill: 'Main Argument',

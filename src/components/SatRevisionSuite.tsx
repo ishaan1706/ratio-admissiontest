@@ -23,7 +23,9 @@ import grammarGuideMd from '../data/packs/sat-suite/grammar-and-transitions.md?r
 import studyPlansMd from '../data/packs/sat-suite/study-plans.md?raw';
 import collegeBoardAlignmentMd from '../data/packs/sat-suite/college-board-alignment.md?raw';
 import satRevisionGuideMd from '../data/packs/sat/sat-revision-guide.md?raw';
+import { matchesPracticeDifficulty, satPracticeLevel, type PracticeDifficulty } from '../lib/practiceDifficulty';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { PracticeDifficultyPicker } from './PracticeDifficultyPicker';
 
 interface OfficialSkillResource {
   id: string;
@@ -223,7 +225,7 @@ export const SatQuestionBankView: React.FC<{
   const [section, setSection] = useState<'all' | 'rw' | 'math'>('all');
   const [domain, setDomain] = useState<string>('all');
   const [skill, setSkill] = useState<string>(initialSkill || 'all');
-  const [difficulty, setDifficulty] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
+  const [difficulty, setDifficulty] = useState<PracticeDifficulty>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'unanswered' | 'incorrect' | 'saved'>('all');
   const [formatFilter, setFormatFilter] = useState<'all' | 'mcq' | 'spr'>('all');
   const [desmosOnly, setDesmosOnly] = useState(false);
@@ -267,7 +269,7 @@ export const SatQuestionBankView: React.FC<{
       if (section !== 'all' && q.section !== section) return false;
       if (domain !== 'all' && q.domain !== domain) return false;
       if (skill !== 'all' && q.skill !== skill) return false;
-      if (difficulty !== 'all' && q.difficulty.toLowerCase() !== difficulty) return false;
+      if (!matchesPracticeDifficulty(satPracticeLevel(q), difficulty)) return false;
       if (formatFilter !== 'all' && q.type !== formatFilter) return false;
       if (desmosOnly && !q.desmosFriendly) return false;
       const h = history[q.id];
@@ -279,6 +281,8 @@ export const SatQuestionBankView: React.FC<{
   }, [section, domain, skill, difficulty, formatFilter, desmosOnly, statusFilter, history]);
 
   const safeIdx = filtered.length > 0 ? Math.min(idx, filtered.length - 1) : 0;
+  const sprintSection = filtered[0]?.section;
+  const sprintQuestions = filtered.filter((question) => question.section === sprintSection).slice(0, 10);
   const q = filtered[safeIdx] || null;
 
   const stats = useMemo(() => {
@@ -410,22 +414,20 @@ export const SatQuestionBankView: React.FC<{
             <Filter className="w-3.5 h-3.5" /> Filter Question Bank ({filtered.length} matching)
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {filtered.length > 0 && (
+            {sprintSection && (
               <button
                 type="button"
                 onClick={() => {
-                  const sprintQs = filtered.slice(0, 10);
-                  const sec = sprintQs[0].section;
                   onStartTimedSprint(
-                    `SAT Bank Sprint · ${skill !== 'all' ? skill : domain !== 'all' ? domain : 'Mixed'} (${sprintQs.length} Qs)`,
-                    sec,
-                    sec === 'rw' ? 12 : 16,
-                    sprintQs
+                    `SAT Bank Sprint · ${skill !== 'all' ? skill : domain !== 'all' ? domain : 'Mixed'} (${sprintQuestions.length} Qs)`,
+                    sprintSection,
+                    sprintSection === 'rw' ? 12 : 16,
+                    sprintQuestions
                   );
                 }}
                 className="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                Timed Sprint ({Math.min(10, filtered.length)} Qs) <ArrowRight className="w-3.5 h-3.5" />
+                Timed Sprint ({sprintQuestions.length} Qs) <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
             <button
@@ -438,7 +440,15 @@ export const SatQuestionBankView: React.FC<{
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+        <PracticeDifficultyPicker
+          value={difficulty}
+          onChange={(level) => {
+            setDifficulty(level);
+            go(0);
+          }}
+        />
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
           <select
             value={section}
             onChange={(e) => {
@@ -485,20 +495,6 @@ export const SatQuestionBankView: React.FC<{
                 {s}
               </option>
             ))}
-          </select>
-
-          <select
-            value={difficulty}
-            onChange={(e) => {
-              setDifficulty(e.target.value as 'all' | 'easy' | 'medium' | 'hard');
-              go(0);
-            }}
-            className="px-3 py-2 rounded-lg bg-[var(--bg)] border border-[var(--rule)] text-[var(--ink)]"
-          >
-            <option value="all">All Difficulties</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
           </select>
         </div>
 
@@ -590,16 +586,8 @@ export const SatQuestionBankView: React.FC<{
                 {q.skill}
               </span>
               <span className="px-2 py-0.5 rounded bg-[var(--bg)] border border-[var(--rule)] uppercase text-[var(--text-muted)]">
-                {q.difficulty}
+                Level {satPracticeLevel(q)}/5
               </span>
-              {typeof q.practiceBand === 'number' && (
-                <span
-                  title="Ratio practice band (not a score)"
-                  className="px-2 py-0.5 rounded bg-[var(--bg)] border border-[var(--rule)] text-[var(--text-muted)]"
-                >
-                  Ratio practice band (not a score): {q.practiceBand}/7
-                </span>
-              )}
               {q.desmosFriendly && (
                 <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 inline-flex items-center gap-1">
                   <Calculator className="w-3 h-3" /> Desmos-friendly
