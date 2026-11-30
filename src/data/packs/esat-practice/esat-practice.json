@@ -25150,7 +25150,7 @@
               "number": 8,
               "topic": "MM3.3",
               "difficulty": 4,
-              "stem": "At P(2, 1), a tangent to one circle is parallel to the radius of a second circle. The first centre is (5, 3). Which point could be the second centre?",
+              "stem": "Two circles pass through P(2, 1). The tangent to the first circle at P is parallel to the radius from the second centre to P. The first centre is (5, 3). Which point could be the second centre?",
               "options": [
                 {
                   "label": "A",
