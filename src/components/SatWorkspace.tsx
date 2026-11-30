@@ -481,6 +481,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
   if (adaptiveForm && adaptiveForm.stage === 'complete') {
     const rwMods = adaptiveForm.completed.filter((c) => c.module.section === 'rw');
     const mathMods = adaptiveForm.completed.filter((c) => c.module.section === 'math');
+    const firstMathModule = mathMods[0];
     const rwCorrect = rwMods.reduce((s, c) => s + c.operationalCorrect, 0);
     const rwTotal = rwMods.reduce((s, c) => s + c.operationalTotal, 0);
     const mathCorrect = mathMods.reduce((s, c) => s + c.operationalCorrect, 0);
@@ -550,7 +551,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
               <h3 className="font-display text-2xl text-[var(--ink)]">
                 {c.module.title} ({c.operationalCorrect}/{c.operationalTotal} operational)
               </h3>
-              {c.module.section === 'math' && <SatDesmos />}
+              {c === firstMathModule && <SatDesmos />}
             </div>
             <div className="space-y-3">
               {c.module.questions.map((q, idx) => {
