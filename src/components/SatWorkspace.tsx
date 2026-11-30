@@ -10,6 +10,7 @@ import satDrillsRaw from '../data/packs/sat/sat-drills.json';
 import { AdmissionsTest } from '../data/allTests';
 import { GenericAttempt, OfficialResourcesPanel } from './TestWorkspace';
 import { BluebookShell } from './OfficialExamChrome';
+import { SatDesmos } from './SatDesmos';
 import {
   BankQuestion,
   SAT_BANK_TOTAL,
@@ -176,6 +177,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
   const [mode, setMode] = useState<'bank' | 'mocks' | 'drills' | 'lessons' | 'vocab' | 'guide'>('bank');
   const [linkedSkill, setLinkedSkill] = useState<string | null>(null);
   const [activeRun, setActiveRun] = useState<ActiveSatRun | null>(null);
+  const [runNumber, setRunNumber] = useState(0);
   const [adaptiveForm, setAdaptiveForm] = useState<AdaptiveFormState | null>(null);
   const [qIdx, setQIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -197,6 +199,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
   const startRun = (run: ActiveSatRun, keepAdaptive = false) => {
     if (!keepAdaptive) setAdaptiveForm(null);
     setActiveRun(run);
+    setRunNumber((n) => n + 1);
     setQIdx(0);
     setAnswers({});
     setFlagged({});
@@ -478,6 +481,7 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
   if (adaptiveForm && adaptiveForm.stage === 'complete') {
     const rwMods = adaptiveForm.completed.filter((c) => c.module.section === 'rw');
     const mathMods = adaptiveForm.completed.filter((c) => c.module.section === 'math');
+    const firstMathModule = mathMods[0];
     const rwCorrect = rwMods.reduce((s, c) => s + c.operationalCorrect, 0);
     const rwTotal = rwMods.reduce((s, c) => s + c.operationalTotal, 0);
     const mathCorrect = mathMods.reduce((s, c) => s + c.operationalCorrect, 0);
@@ -543,9 +547,12 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
 
         {adaptiveForm.completed.map((c) => (
           <div key={c.module.id} className="space-y-3">
-            <h3 className="font-display text-2xl text-[var(--ink)] border-b border-[var(--rule)] pb-2">
-              {c.module.title} ({c.operationalCorrect}/{c.operationalTotal} operational)
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-2">
+              <h3 className="font-display text-2xl text-[var(--ink)]">
+                {c.module.title} ({c.operationalCorrect}/{c.operationalTotal} operational)
+              </h3>
+              {c === firstMathModule && <SatDesmos />}
+            </div>
             <div className="space-y-3">
               {c.module.questions.map((q, idx) => {
                 const ok = isSatAnswerCorrect(q, c.answers[q.id]);
@@ -611,7 +618,8 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
                 conversion.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {qs.some((question) => question.section === 'math') && <SatDesmos />}
               <button
                 type="button"
                 onClick={() => startRun(activeRun)}
@@ -700,20 +708,24 @@ export const SatWorkspace: React.FC<SatWorkspaceProps> = ({
         onFinish={finishRun}
         onExit={() => setActiveRun(null)}
         headerRightExtra={
-          activeRun.section === 'math' ? (
-            <button
-              type="button"
-              onClick={() => setShowRefSheet((r) => !r)}
-              className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-                showRefSheet
-                  ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
-                  : 'border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#334155]'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Reference
-            </button>
-          ) : null
+          <>
+            <SatDesmos key={runNumber} available={q.section === 'math'} bluebook />
+            {activeRun.section === 'math' && (
+              <button
+                type="button"
+                aria-label="Reference"
+                onClick={() => setShowRefSheet((r) => !r)}
+                className={`px-2 sm:px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                  showRefSheet
+                    ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
+                    : 'border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#334155]'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Reference</span>
+              </button>
+            )}
+          </>
         }
       >
         {showRefSheet && activeRun.section === 'math' && (

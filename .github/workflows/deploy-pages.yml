@@ -45,6 +45,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build static bundle
+        env:
+          VITE_DESMOS_API_KEY: ${{ vars.VITE_DESMOS_API_KEY }}
         run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v5

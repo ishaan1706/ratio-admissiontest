@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SatDesmos } from './SatDesmos';
 import {
   AlertTriangle,
   ArrowRight,
@@ -595,7 +596,8 @@ export const SatQuestionBankView: React.FC<{
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <SatDesmos available={q.section === 'math'} />
               <button
                 type="button"
                 onClick={() => onOpenLesson(q.skill)}
