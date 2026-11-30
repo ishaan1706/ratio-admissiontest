@@ -3913,7 +3913,7 @@
       {
        "topic": "MM2.4",
        "difficulty": 2,
-       "stem": "A positive geometric series has total 20. After the first term is removed, the remaining total is 15. What is the ratio of the third term to the second term?",
+       "stem": "An infinite geometric series with positive terms has sum 20. After the first term is removed, the remaining terms sum to 15. What is the ratio of the third term to the second term?",
        "options": [
         {
          "label": "A",
@@ -4613,7 +4613,7 @@
       {
        "topic": "MM5.4",
        "difficulty": 2,
-       "stem": "A stored value doubles every hour. A second stored value starts four times as large but remains constant. At what time are the two equal?",
+       "stem": "A stored value doubles at the end of each hour. A second stored value starts four times as large but remains constant. At what time do the two first become equal?",
        "options": [
         {
          "label": "A",
@@ -8649,7 +8649,7 @@
       {
        "topic": "MM1.4",
        "difficulty": 2,
-       "stem": "A polynomial leaves remainder 5 on division by x + 1. Which value of c makes P(x) + c divisible by x + 1?",
+       "stem": "A polynomial P leaves remainder 5 on division by x + 1. Which value of c makes P(x) + c divisible by x + 1?",
        "options": [
         {
          "label": "A",

@@ -24817,7 +24817,7 @@
               "number": 9,
               "topic": "MM2.3",
               "difficulty": 3,
-              "stem": "A geometric series with positive terms has sum 18. Erasing its first two terms leaves a sum of 8. What is the second term?",
+              "stem": "An infinite geometric series with positive terms has sum 18. Removing its first two terms leaves a sum of 8. What is the second term?",
               "options": [
                 {
                   "label": "A",
@@ -25816,7 +25816,7 @@
               "number": 6,
               "topic": "MM7.4",
               "difficulty": 3,
-              "stem": "On [0, 4], f(x) + f(4 − x) = 6. What is ∫₀⁴ f(x) dx?",
+              "stem": "A continuous function f satisfies f(x) + f(4 − x) = 6 for every x in [0, 4]. What is ∫₀⁴ f(x) dx?",
               "options": [
                 {
                   "label": "A",
@@ -26043,7 +26043,7 @@
               "number": 2,
               "topic": "MM1.6",
               "difficulty": 4,
-              "stem": "A monic polynomial P of degree 3 leaves remainder 2 at each of x = −1, 2 and 3. What is the remainder on division by x − 1?",
+              "stem": "A monic cubic P leaves remainder 2 when divided by any one of x + 1, x − 2 and x − 3. What is its remainder on division by x − 1?",
               "options": [
                 {
                   "label": "A",
@@ -27055,7 +27055,7 @@
               "number": 8,
               "topic": "MM4.5",
               "difficulty": 3,
-              "stem": "A point on the unit circle has equal nonzero horizontal and vertical coordinates in magnitude, with a negative horizontal coordinate and a positive vertical coordinate. Which pair gives tan θ; cos 2θ?",
+              "stem": "The point at angle θ on the unit circle has coordinates of equal magnitude, with a negative x-coordinate and a positive y-coordinate. Which pair gives tan θ; cos 2θ?",
               "options": [
                 {
                   "label": "A",
@@ -27368,7 +27368,7 @@
               "number": 6,
               "topic": "MM7.5",
               "difficulty": 3,
-              "stem": "The heights of a curve at x = 0, 1 and 2 are 2, 5 and 4. By how much does the two-strip trapezium estimate exceed the one-strip estimate?",
+              "stem": "The heights of a curve at x = 0, 1 and 2 are 2, 5 and 4. On [0, 2], by how much does the trapezium estimate using two equal strips exceed the estimate using one strip?",
               "options": [
                 {
                   "label": "A",
@@ -27411,7 +27411,7 @@
               "number": 7,
               "topic": "MM6.3",
               "difficulty": 3,
-              "stem": "A cubic’s derivative is 3(x + 1)(x − 3). Over which interval is the cubic strictly decreasing?",
+              "stem": "A cubic’s derivative is 3(x + 1)(x − 3). What is the full interval on which the cubic has negative gradient?",
               "options": [
                 {
                   "label": "A",
@@ -29622,7 +29622,7 @@
               "number": 3,
               "topic": "MM4.3",
               "difficulty": 2,
-              "stem": "On the unit circle, a point is in the fourth quadrant. Which pair of signs is possible for sin θ; cos θ?",
+              "stem": "The point at angle θ on the unit circle is in the fourth quadrant. What are the signs of sin θ and cos θ, respectively?",
               "options": [
                 {
                   "label": "A",
@@ -29680,7 +29680,7 @@
               "number": 5,
               "topic": "MM2.3",
               "difficulty": 3,
-              "stem": "The first two terms of a positive decreasing geometric series sum to 9. All later terms sum to 3. What is the first term?",
+              "stem": "The first two terms of an infinite geometric series with positive, decreasing terms sum to 9. All later terms sum to 3. What is the first term?",
               "options": [
                 {
                   "label": "A",
@@ -30185,7 +30185,7 @@
               "number": 8,
               "topic": "MM7.1",
               "difficulty": 5,
-              "stem": "The graph y = x(6 − x) makes an arch above the x-axis. A rectangle of height 4 lies between the axis and the arch, with both upper corners on the arch. What is the area inside the arch but outside the rectangle?",
+              "stem": "The graph y = x(6 − x) makes an arch above the x-axis. A rectangle of height 4 has its base on the x-axis and both upper corners on the arch. What is the area inside the arch but outside the rectangle?",
               "options": [
                 {
                   "label": "A",
