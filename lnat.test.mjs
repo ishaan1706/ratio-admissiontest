@@ -55,6 +55,48 @@ test('mock exam frames select their exam typography rather than the site fonts',
   assert.match(render(LnatMockEssay, { paper: mock.essay, onComplete: noop }), /^<div class="exam-pearson\s/);
 });
 
+test('homepage pricing buttons open the paywall without passing the click event as a reason', async () => {
+  const { LandingView } = await vite.ssrLoadModule('/src/components/LandingView.tsx');
+  const calls = [];
+  const click = { type: 'click', nativeEvent: {} };
+  const noop = () => {};
+
+  function findButton(node, label) {
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const button = findButton(child, label);
+        if (button) return button;
+      }
+    } else if (node?.props) {
+      if (node.type === 'button' && node.props.children === label) return node;
+      return findButton(node.props.children, label);
+    }
+  }
+
+  for (const isPro of [false, true]) {
+    let landing;
+    function CaptureLanding() {
+      landing = LandingView({
+        user: null,
+        isPro,
+        onSelectTest: noop,
+        onOpenPricing: (...args) => calls.push(args),
+        onOpenAccount: noop,
+        onOpenLegal: noop,
+      });
+      return null;
+    }
+    renderToStaticMarkup(createElement(CaptureLanding));
+    for (const label of ['Choose a test pass', isPro ? 'Manage pass' : 'Unlock all 6 tests — £39']) {
+      const button = findButton(landing, label);
+      assert.ok(button, label);
+      button.props.onClick(click);
+    }
+  }
+
+  assert.deepEqual(calls, [[], [], [], []]);
+});
+
 test('each full LNAT mock has 12 passages, 42 questions and a separate three-prompt essay paper', () => {
   assert.equal(passages.LNAT_MOCKS.length, 2);
   const essayPaperIds = new Set();

@@ -836,7 +836,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={onOpenPricing}
+                onClick={() => onOpenPricing()}
                 className="w-full py-2.5 border border-[var(--rule)] hover:border-[var(--accent)] text-xs font-semibold text-[var(--ink)] transition-colors cursor-pointer"
               >
                 Choose a test pass
@@ -874,7 +874,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={onOpenPricing}
+                onClick={() => onOpenPricing()}
                 className="w-full py-2.5 bg-[var(--accent)] text-[#04130d] hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer"
               >
                 {isPro ? 'Manage pass' : 'Unlock all 6 tests — £39'}
