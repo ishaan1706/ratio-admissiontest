@@ -1,4 +1,4 @@
-import { LnatPassage } from '../types';
+import { LnatPassage, SectionAAttempt } from '../types';
 import { EXTRA_PASSAGES, FULL_MOCK_PASSAGES } from './passagesExtra';
 import { NEW_MOCK_PASSAGES } from './lnatPapers';
 import { LNAT_ESSAY_PAPERS } from './lnatEssayPapers';
@@ -986,3 +986,23 @@ export const PASSAGES: LnatPassage[] = [
 ];
 
 export const ALL_QUESTIONS = PASSAGES.flatMap((p) => p.questions);
+
+export const MISTAKE_DRILL_LABEL = 'LNAT Mistake Retry';
+const QUESTION_BY_ID = new Map(ALL_QUESTIONS.map((question) => [question.id, question]));
+
+export function getLnatAttemptQuestions(attempt: SectionAAttempt) {
+  if (attempt.question_ids) {
+    return attempt.question_ids.flatMap((id) => {
+      const question = QUESTION_BY_ID.get(id);
+      return question ? [question] : [];
+    });
+  }
+
+  const mock = LNAT_MOCKS.find((paper) => paper.label === attempt.label);
+  if (mock) return mock.passages.flatMap((passage) => passage.questions);
+
+  const answered = ALL_QUESTIONS.filter((question) => Object.hasOwn(attempt.answers, question.id));
+  return answered.length > 0 || attempt.label === MISTAKE_DRILL_LABEL
+    ? answered
+    : ALL_QUESTIONS.slice(0, attempt.total);
+}

@@ -141,9 +141,21 @@ test('new mock material is addressable in the LNAT passage bank and essay studio
   }
 });
 
+test('saved LNAT review preserves the exact ordered questions including blanks', () => {
+  const { ALL_QUESTIONS, getLnatAttemptQuestions } = passages;
+  const [first, , , filtered] = ALL_QUESTIONS;
+  assert.equal(filtered.practiceLevel, 5);
+  const attempt = { label: 'Passage · Level 5', answers: {}, total: 1, question_ids: [filtered.id] };
+  assert.deepEqual(getLnatAttemptQuestions(attempt), [filtered]);
+  assert.deepEqual(getLnatAttemptQuestions({
+    ...attempt, answers: { [first.id]: 'A' }, total: 2, question_ids: [filtered.id, first.id],
+  }), [filtered, first]);
+  assert.deepEqual(getLnatAttemptQuestions({ label: 'Legacy drill', answers: {}, total: 1 }), [first]);
+});
+
 const historyCases = [
   ['essays', 'fetchEssays', 'saveEssay', { id: 'same-essay-id', prompt_id: 'practice', essay_text: 'Private draft' }],
-  ['attempts', 'fetchAttempts', 'saveAttempt', { id: 'same-attempt-id', label: 'Private drill', mode: 'drill', correct: 0, total: 1, answers: { q1: 'A' } }],
+  ['attempts', 'fetchAttempts', 'saveAttempt', { id: 'same-attempt-id', label: 'Private drill', mode: 'drill', correct: 0, total: 1, answers: { q1: 'A' }, question_ids: ['q1'] }],
 ];
 
 test('progress export contains only the current account’s LNAT history', async (t) => {

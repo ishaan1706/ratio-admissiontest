@@ -8,7 +8,7 @@ import {
   SectionAAttempt,
   SectionBEssayRecord,
 } from './types';
-import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from './data/passages';
+import { ALL_QUESTIONS, MISTAKE_DRILL_LABEL, PASSAGES, getLnatAttemptQuestions, type LnatMock } from './data/passages';
 import { TEST_BY_ID, TestId } from './data/allTests';
 import { fetchAttempts, fetchEssays, mergeLnatHistory, saveAttempt, saveEssay } from './lib/api';
 import type { PracticeDifficulty } from './lib/practiceDifficulty';
@@ -71,7 +71,6 @@ function getInitialTheme(): 'light' | 'dark' {
 
 type SubTab = 'practice' | 'resources' | 'progress';
 
-const MISTAKE_DRILL_LABEL = 'LNAT Mistake Retry';
 
 interface LnatHistory {
   owner: string | null | undefined;
@@ -485,16 +484,8 @@ export const App: React.FC = () => {
                 attempts={attempts}
                 essays={essays}
                 onInspectAttempt={(attempt) => {
-                  const mock = LNAT_MOCKS.find((paper) => paper.label === attempt.label);
-                  const answeredIds = new Set(Object.keys(attempt.answers));
-                  const qs = ALL_QUESTIONS.filter((q) => answeredIds.has(q.id));
                   setLastAttempt(attempt);
-                  setLastQuestions(
-                    mock ? mock.passages.flatMap((p) => p.questions)
-                      : qs.length > 0 || attempt.label === MISTAKE_DRILL_LABEL
-                        ? qs
-                        : ALL_QUESTIONS.slice(0, attempt.total)
-                  );
+                  setLastQuestions(getLnatAttemptQuestions(attempt));
                 }}
                 onNavigate={(view) => {
                   if (view === 'essay') {
