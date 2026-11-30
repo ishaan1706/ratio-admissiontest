@@ -116,6 +116,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
       }
     }
 
+    const questions = slots.map(({ question }) => question);
     const attempt: SectionAAttempt = {
       id: `att-${Date.now()}`,
       mode: config.mode,
@@ -126,14 +127,12 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
       duration_seconds: elapsed,
       skill_breakdown: skillBreakdown,
       answers,
+      question_ids: questions.map(({ id }) => id),
       confidence,
       created_at: new Date().toISOString(),
     };
 
-    onComplete(
-      attempt,
-      slots.map((s) => s.question)
-    );
+    onComplete(attempt, questions);
   };
 
   useEffect(() => {
@@ -506,7 +505,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                 Question {currentIndex + 1} of {slots.length}
               </span>
               <span className="px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--border)] font-medium">
-                {question.difficulty} · {question.skill}
+                {config.mode === 'drill' ? `Level ${question.practiceLevel}/5` : question.difficulty} · {question.skill}
               </span>
             </div>
 

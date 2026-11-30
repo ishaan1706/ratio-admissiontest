@@ -48,6 +48,8 @@ import {
   TmuaDrillHistory,
   TmuaDrillQuestion,
 } from '../data/packs/tmua-practice/tmua_practice.mjs';
+import { matchesPracticeDifficulty, type PracticeDifficulty } from '../lib/practiceDifficulty';
+import { PracticeDifficultyPicker } from './PracticeDifficultyPicker';
 
 export const TMUA_HISTORY_KEY = 'ratio_tmua_drill_history_v1';
 export const TMUA_DAILY_KEY = 'ratio_tmua_daily_v1';
@@ -157,7 +159,7 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
   // Custom set builder filters
   const [paperFilter, setPaperFilter] = useState<'all' | 1 | 2>('all');
   const [skillFilter, setSkillFilter] = useState<string>('all');
-  const [difficultyFilter, setDifficultyFilter] = useState<'all' | 1 | 2 | 3 | 4 | 5>('all');
+  const [difficultyFilter, setDifficultyFilter] = useState<PracticeDifficulty>('all');
   const [countChoice, setCountChoice] = useState<5 | 10 | 20>(5);
   const [timedChoice, setTimedChoice] = useState<boolean>(true);
   const [adaptiveChoice, setAdaptiveChoice] = useState<boolean>(true);
@@ -171,7 +173,7 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
   const [techPaper, setTechPaper] = useState<'all' | 1 | 2>('all');
   const [techQuery, setTechQuery] = useState<string>('');
   const [bankPaper, setBankPaper] = useState<'all' | 1 | 2>('all');
-  const [bankDiff, setBankDiff] = useState<'all' | 1 | 2 | 3 | 4 | 5>('all');
+  const [bankDiff, setBankDiff] = useState<PracticeDifficulty>('all');
   const [bankStatus, setBankStatus] = useState<'all' | 'unseen' | 'queued' | 'secure'>('all');
   const [bankQuery, setBankQuery] = useState<string>('');
   const [bankLimit, setBankLimit] = useState<number>(40);
@@ -1204,7 +1206,7 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
     const filtered = drillQuestions.filter((q) => {
       const paper: 1 | 2 = q.tags.includes('paper-2') ? 2 : 1;
       if (bankPaper !== 'all' && paper !== bankPaper) return false;
-      if (bankDiff !== 'all' && q.difficulty !== bankDiff) return false;
+      if (!matchesPracticeDifficulty(q.difficulty, bankDiff)) return false;
       const latest = history.latest[q.id];
       const isQueued = Boolean(history.queue[q.id]);
       const isSecure = Boolean(latest && latest.status === 'correct' && !latest.guessed && !latest.assisted);
@@ -1254,7 +1256,15 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
             )}
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <PracticeDifficultyPicker
+            value={bankDiff}
+            onChange={(level) => {
+              setBankDiff(level);
+              setBankLimit(40);
+            }}
+          />
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
@@ -1280,22 +1290,6 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
               <option value="all">Both Papers (460)</option>
               <option value="1">Paper 1 Only (240)</option>
               <option value="2">Paper 2 Only (220)</option>
-            </select>
-            <select
-              value={String(bankDiff)}
-              onChange={(e) => {
-                const v = e.target.value;
-                setBankDiff(v === 'all' ? 'all' : (Number(v) as 1 | 2 | 3 | 4 | 5));
-                setBankLimit(40);
-              }}
-              className="bg-[var(--bg)] border border-[var(--rule)] px-2.5 py-2 text-xs text-[var(--ink)]"
-            >
-              <option value="all">All Difficulties (L1–L5)</option>
-              <option value="1">L1 · Foundation</option>
-              <option value="2">L2 · Standard</option>
-              <option value="3">L3 · Exam Core</option>
-              <option value="4">L4 · Stretch</option>
-              <option value="5">L5 · Challenge</option>
             </select>
             <select
               value={bankStatus}
@@ -1618,7 +1612,9 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
           </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <PracticeDifficultyPicker value={difficultyFilter} onChange={setDifficultyFilter} />
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           {/* Paper */}
           <div className="space-y-1.5">
             <label className="block text-[var(--text-muted)] font-mono-tabular uppercase text-[11px]">
@@ -1656,29 +1652,6 @@ export const TmuaPracticeSuite: React.FC<TmuaPracticeSuiteProps> = ({
               {availableSkills.map((s) => (
                 <option key={s.id} value={s.id}>
                   P{s.paperNumber} · {s.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Difficulty */}
-          <div className="space-y-1.5">
-            <label className="block text-[var(--text-muted)] font-mono-tabular uppercase text-[11px]">
-              Editorial Difficulty
-            </label>
-            <select
-              value={String(difficultyFilter)}
-              onChange={(e) =>
-                setDifficultyFilter(
-                  e.target.value === 'all' ? 'all' : (Number(e.target.value) as 1 | 2 | 3 | 4 | 5)
-                )
-              }
-              className="w-full bg-[var(--bg)] border border-[var(--rule)] px-2.5 py-1.5 text-xs text-[var(--ink)]"
-            >
-              <option value="all">All levels (1–5)</option>
-              {([1, 2, 3, 4, 5] as const).map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  Level {lvl} — {TMUA_DRILL_PACK.difficultyLabels[String(lvl)]}
                 </option>
               ))}
             </select>

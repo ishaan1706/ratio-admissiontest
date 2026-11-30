@@ -524,9 +524,12 @@ app.post('/api/attempts', requireHistoryOwner, (req, res) => {
     duration_seconds,
     skill_breakdown,
     answers,
+    question_ids,
   } = req.body || {};
 
-  if (!id || !mode || typeof correct !== 'number' || typeof total !== 'number') {
+  if (!id || !mode || typeof correct !== 'number' || typeof total !== 'number' ||
+      (question_ids !== undefined &&
+        (!Array.isArray(question_ids) || question_ids.some((id) => typeof id !== 'string')))) {
     return res.status(400).json({ error: 'Invalid attempt payload' });
   }
 
@@ -541,6 +544,7 @@ app.post('/api/attempts', requireHistoryOwner, (req, res) => {
     duration_seconds: Math.round(duration_seconds || 0),
     skill_breakdown: skill_breakdown || {},
     answers: answers || {},
+    question_ids,
     created_at,
   });
 

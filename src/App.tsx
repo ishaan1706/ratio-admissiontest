@@ -8,9 +8,10 @@ import {
   SectionAAttempt,
   SectionBEssayRecord,
 } from './types';
-import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from './data/passages';
+import { ALL_QUESTIONS, MISTAKE_DRILL_LABEL, PASSAGES, getLnatAttemptQuestions, type LnatMock } from './data/passages';
 import { TEST_BY_ID, TestId } from './data/allTests';
 import { fetchAttempts, fetchEssays, mergeLnatHistory, saveAttempt, saveEssay } from './lib/api';
+import type { PracticeDifficulty } from './lib/practiceDifficulty';
 import {
   RatioUser,
   fetchSession,
@@ -70,7 +71,6 @@ function getInitialTheme(): 'light' | 'dark' {
 
 type SubTab = 'practice' | 'resources' | 'progress';
 
-const MISTAKE_DRILL_LABEL = 'LNAT Mistake Retry';
 
 interface LnatHistory {
   owner: string | null | undefined;
@@ -201,26 +201,23 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleStartPassage = (passage: LnatPassage) => {
+  const handleStartPassage = (passage: LnatPassage, questions: LnatQuestion[], difficulty: PracticeDifficulty) => {
     handleStartExam({
       mode: 'drill',
-      label: passage.title,
-      timeLimitSeconds: Math.max(8, passage.questions.length * 2 + 2) * 60,
+      label: difficulty === 'all' ? passage.title : `${passage.title} · Level ${difficulty}`,
+      timeLimitSeconds: Math.max(8, questions.length * 2 + 2) * 60,
       passageIds: [passage.id],
+      questionIds: questions.map((question) => question.id),
     });
   };
 
-  const handleStartSkill = (skill: LnatSkill) => {
-    const relevantIds = PASSAGES.filter((p) => p.questions.some((q) => q.skill === skill)).map(
-      (p) => p.id
-    );
-    const count = ALL_QUESTIONS.filter((q) => q.skill === skill).length;
+  const handleStartSkill = (skill: LnatSkill, questions: LnatQuestion[], difficulty: PracticeDifficulty) => {
     handleStartExam({
       mode: 'drill',
-      label: `Skill Drill: ${skill}`,
-      timeLimitSeconds: Math.max(10, Math.round(count * 2.5)) * 60,
-      passageIds: relevantIds,
-      skillFilter: skill,
+      label: `Skill Drill: ${skill}${difficulty === 'all' ? '' : ` · Level ${difficulty}`}`,
+      timeLimitSeconds: Math.max(10, Math.round(questions.length * 2.5)) * 60,
+      passageIds: [...new Set(questions.map((question) => question.passageId))],
+      questionIds: questions.map((question) => question.id),
     });
   };
 
@@ -487,16 +484,8 @@ export const App: React.FC = () => {
                 attempts={attempts}
                 essays={essays}
                 onInspectAttempt={(attempt) => {
-                  const mock = LNAT_MOCKS.find((paper) => paper.label === attempt.label);
-                  const answeredIds = new Set(Object.keys(attempt.answers));
-                  const qs = ALL_QUESTIONS.filter((q) => answeredIds.has(q.id));
                   setLastAttempt(attempt);
-                  setLastQuestions(
-                    mock ? mock.passages.flatMap((p) => p.questions)
-                      : qs.length > 0 || attempt.label === MISTAKE_DRILL_LABEL
-                        ? qs
-                        : ALL_QUESTIONS.slice(0, attempt.total)
-                  );
+                  setLastQuestions(getLnatAttemptQuestions(attempt));
                 }}
                 onNavigate={(view) => {
                   if (view === 'essay') {

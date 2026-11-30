@@ -1,3 +1,5 @@
+import type { PracticeLevel } from './lib/practiceDifficulty';
+
 export type LnatSkill =
   | 'Main Argument'
   | 'Inference'
@@ -17,6 +19,7 @@ export interface LnatQuestion {
   stem: string;
   skill: LnatSkill;
   difficulty: 'Standard' | 'Challenging';
+  practiceLevel: PracticeLevel;
   paragraphRef: number; // 1-indexed
   correctLetter: 'A' | 'B' | 'C' | 'D' | 'E';
   rationale: string;
@@ -73,6 +76,7 @@ export interface SectionAAttempt {
   duration_seconds: number;
   skill_breakdown: Record<string, SkillStat>;
   answers: Record<string, 'A' | 'B' | 'C' | 'D' | 'E'>;
+  question_ids?: string[];
   confidence?: Record<string, ConfidenceLevel>;
   created_at: string;
 }

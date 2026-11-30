@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Clock, Layers, Target, Zap } from 'lucide-react';
 import { ALL_QUESTIONS, LNAT_MOCKS, PASSAGES, type LnatMock } from '../data/passages';
-import { LnatPassage, LnatSkill, SectionAAttempt } from '../types';
+import { LnatPassage, LnatQuestion, LnatSkill, SectionAAttempt } from '../types';
+import { matchesPracticeDifficulty, type PracticeDifficulty } from '../lib/practiceDifficulty';
+import { PracticeDifficultyPicker } from './PracticeDifficultyPicker';
 
 interface PracticeHubProps {
   onStartDiagnostic: () => void;
   onStartHalfMock: () => void;
   onStartFullMock: (mock: LnatMock) => void;
-  onStartPassage: (passage: LnatPassage) => void;
-  onStartSkill: (skill: LnatSkill) => void;
+  onStartPassage: (passage: LnatPassage, questions: LnatQuestion[], difficulty: PracticeDifficulty) => void;
+  onStartSkill: (skill: LnatSkill, questions: LnatQuestion[], difficulty: PracticeDifficulty) => void;
   attempts: SectionAAttempt[];
   missedCount: number;
   onRetryMistakes: () => void;
@@ -33,10 +35,15 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
   onRetryMistakes,
 }) => {
   const [unseenOnly, setUnseenOnly] = useState(false);
+  const [difficulty, setDifficulty] = useState<PracticeDifficulty>('all');
   const seenQuestions = new Set(attempts.flatMap((attempt) => Object.keys(attempt.answers)));
-  const visiblePassages = unseenOnly
-    ? PASSAGES.filter((passage) => passage.questions.every((question) => !seenQuestions.has(question.id)))
-    : PASSAGES;
+  const matchesLevel = (question: LnatQuestion) => matchesPracticeDifficulty(question.practiceLevel, difficulty);
+  const matchingQuestions = ALL_QUESTIONS.filter(matchesLevel);
+  const visiblePassages = PASSAGES.flatMap((passage) => {
+    if (unseenOnly && passage.questions.some((question) => seenQuestions.has(question.id))) return [];
+    const questions = passage.questions.filter(matchesLevel);
+    return questions.length > 0 ? [{ passage, questions }] : [];
+  });
 
   const bestForLabel = (label: string) => {
     const matching = attempts.filter((a) => a.label === label);
@@ -181,17 +188,23 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
           </div>
         </div>
 
+        <div className="flex flex-wrap items-end justify-between gap-2 py-4 border-b border-[var(--rule)]">
+          <PracticeDifficultyPicker value={difficulty} onChange={setDifficulty} />
+          <span className="text-xs text-[var(--text-muted)]">
+            Applies to passage and skill drills.
+          </span>
+        </div>
         <div>
           {visiblePassages.length === 0 && (
-            <p className="py-5 text-sm text-[var(--text-muted)]">You’ve answered a question in every passage.</p>
+            <p className="py-5 text-sm text-[var(--text-muted)]">No passages match these filters.</p>
           )}
-          {visiblePassages.map((passage, idx) => {
-            const best = bestForLabel(passage.title);
+          {visiblePassages.map(({ passage, questions }, idx) => {
+            const best = difficulty === 'all' ? bestForLabel(passage.title) : null;
             return (
               <button
                 key={passage.id}
                 type="button"
-                onClick={() => onStartPassage(passage)}
+                onClick={() => onStartPassage(passage, questions, difficulty)}
                 className="studio-row w-full py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-5 items-center text-left cursor-pointer"
               >
                 <div className="md:col-span-1 font-mono-tabular text-xs text-[var(--text-muted)]">
@@ -212,7 +225,7 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
                       <Clock className="w-3.5 h-3.5" />
                       {Math.max(4, Math.round(passage.wordCount / 140))}m
                     </span>
-                    <span>{passage.questions.length} Qs</span>
+                    <span>{questions.length} Qs</span>
                     <span className="text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-full border border-[var(--rule)] text-[var(--text-muted)]">
                       {passage.wordCount}w
                     </span>
@@ -245,15 +258,14 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
 
         <div>
           {SKILLS.map((s, idx) => {
-            const count = ALL_QUESTIONS.filter(
-              (q) => q.skill === s.tag
-            ).length;
+            const questions = matchingQuestions.filter((q) => q.skill === s.tag);
             return (
               <button
                 key={s.tag}
                 type="button"
-                onClick={() => onStartSkill(s.tag)}
-                className="studio-row w-full py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-5 items-center text-left cursor-pointer"
+                disabled={questions.length === 0}
+                onClick={() => onStartSkill(s.tag, questions, difficulty)}
+                className="studio-row w-full py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-5 items-center text-left cursor-pointer disabled:opacity-50 disabled:cursor-default"
               >
                 <div className="md:col-span-1 font-mono-tabular text-xs text-[var(--text-muted)]">
                   0{idx + 1}
@@ -266,7 +278,7 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
                 </div>
                 <div className="md:col-span-2 flex items-center md:justify-end justify-between gap-3">
                   <span className="font-mono-tabular text-xs text-[var(--text-muted)]">
-                    {count} Qs
+                    {questions.length} Qs
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-[var(--ink)] studio-row-arrow shrink-0" />
                 </div>

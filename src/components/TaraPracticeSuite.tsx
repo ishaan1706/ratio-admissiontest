@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import taraDrillsRaw from '../data/packs/tara-practice/tara_drills.json';
+import { matchesPracticeDifficulty, type PracticeDifficulty, type PracticeLevel } from '../lib/practiceDifficulty';
+import { PracticeDifficultyPicker } from './PracticeDifficultyPicker';
 import { TaraStem } from './TaraStem';
 
 export interface TaraDrillSkill {
@@ -30,7 +32,7 @@ export interface TaraDrillQuestion {
   options: Record<string, string>;
   answer: string;
   explanation: string;
-  difficulty: number;
+  difficulty: PracticeLevel;
   family?: string;
   moduleType: 'critical-thinking' | 'problem-solving';
   moduleTitle: string;
@@ -260,7 +262,7 @@ export const TaraPracticeSuite: React.FC<TaraPracticeSuiteProps> = ({ onOpenLess
   // Custom set builder filters
   const [modFilter, setModFilter] = useState<'all' | 'critical-thinking' | 'problem-solving'>('all');
   const [skillFilter, setSkillFilter] = useState<string>('all');
-  const [diffFilter, setDiffFilter] = useState<string>('all');
+  const [diffFilter, setDiffFilter] = useState<PracticeDifficulty>('all');
   const [sizeTarget, setSizeTarget] = useState<number>(10);
   const [customTimed, setCustomTimed] = useState<boolean>(true);
 
@@ -327,7 +329,7 @@ export const TaraPracticeSuite: React.FC<TaraPracticeSuiteProps> = ({ onOpenLess
     return TARA_ALL_DRILL_QUESTIONS.filter((q) => {
       if (modFilter !== 'all' && q.moduleType !== modFilter) return false;
       if (skillFilter !== 'all' && q.type !== skillFilter) return false;
-      if (diffFilter !== 'all' && String(q.difficulty) !== diffFilter) return false;
+      if (!matchesPracticeDifficulty(q.difficulty, diffFilter)) return false;
       return true;
     });
   }, [modFilter, skillFilter, diffFilter]);
@@ -1074,7 +1076,9 @@ export const TaraPracticeSuite: React.FC<TaraPracticeSuiteProps> = ({ onOpenLess
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <PracticeDifficultyPicker value={diffFilter} onChange={setDiffFilter} />
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <label className="space-y-1.5">
               <span className="text-[var(--text-muted)] block">Module</span>
               <select
@@ -1099,22 +1103,6 @@ export const TaraPracticeSuite: React.FC<TaraPracticeSuiteProps> = ({ onOpenLess
                 {availableSkills.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-1.5">
-              <span className="text-[var(--text-muted)] block">Difficulty</span>
-              <select
-                value={diffFilter}
-                onChange={(e) => setDiffFilter(e.target.value)}
-                className="w-full px-3 py-2 bg-[var(--bg)] border border-[var(--rule)] text-[var(--ink)]"
-              >
-                <option value="all">All difficulties (1–5)</option>
-                {Object.entries(TARA_DRILLS_DATA.difficultyLabels).map(([k, label]) => (
-                  <option key={k} value={k}>
-                    {k} — {label}
                   </option>
                 ))}
               </select>

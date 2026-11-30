@@ -1,3 +1,4 @@
+import type { PracticeLevel } from '../../../lib/practiceDifficulty';
 import ucatBankRaw from './ucat_bank.json';
 
 export type UcatSubtest = 'VR' | 'DM' | 'QR' | 'SJT';
@@ -25,7 +26,7 @@ export interface UcatBankQuestion {
     | 'appropriateness'
     | 'importance'
     | 'most-least';
-  difficulty: 1 | 2 | 3;
+  difficulty: PracticeLevel;
   targetSeconds: number;
   trapTag: string;
   groupTitle?: string;
