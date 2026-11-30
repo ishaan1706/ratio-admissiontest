@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SatDesmos } from './SatDesmos';
 import {
   AlertTriangle,
   ArrowRight,
@@ -24,7 +25,6 @@ import studyPlansMd from '../data/packs/sat-suite/study-plans.md?raw';
 import collegeBoardAlignmentMd from '../data/packs/sat-suite/college-board-alignment.md?raw';
 import satRevisionGuideMd from '../data/packs/sat/sat-revision-guide.md?raw';
 import { MarkdownRenderer } from './MarkdownRenderer';
-import { SatDesmos } from './SatDesmos';
 
 interface OfficialSkillResource {
   id: string;
