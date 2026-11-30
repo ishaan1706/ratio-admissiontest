@@ -103,6 +103,15 @@ export const ALL_PRACTICE_QUESTIONS: EsatPracticeQuestion[] = ALL_PRACTICE_SETS.
   (s) => s.questions
 );
 
+export function filterEsatPractice(moduleKey: EsatModuleKey, topic: string, level: number) {
+  return ALL_PRACTICE_QUESTIONS.filter(
+    (q) =>
+      q.moduleKey === moduleKey &&
+      (topic === 'All' || q.topic === topic) &&
+      (level === 0 || q.difficulty === level)
+  );
+}
+
 const ALL_MOCK_QUESTIONS: EsatPracticeQuestion[] = MOCK_DATA.mocks.flatMap((mk) =>
   mk.modules.flatMap((mod) =>
     mod.questions.map((q) => ({
@@ -304,6 +313,7 @@ export const EsatPracticeSuite: React.FC<EsatPracticeSuiteProps> = ({
   // Custom set builder state
   const [customMod, setCustomMod] = useState<EsatModuleKey>('m1');
   const [customTopic, setCustomTopic] = useState<string>('All');
+  const [customLevel, setCustomLevel] = useState(0);
   const [customCount, setCustomCount] = useState<number>(10);
   const [customTimed, setCustomTimed] = useState<boolean>(true);
   const [customReveal, setCustomReveal] = useState<'immediate' | 'end'>('immediate');
@@ -590,11 +600,8 @@ export const EsatPracticeSuite: React.FC<EsatPracticeSuiteProps> = ({
   }, [customMod]);
 
   const customMatchingPool = useMemo(
-    () =>
-      ALL_PRACTICE_QUESTIONS.filter(
-        (q) => q.moduleKey === customMod && (customTopic === 'All' || q.topic === customTopic)
-      ),
-    [customMod, customTopic]
+    () => filterEsatPractice(customMod, customTopic, customLevel),
+    [customMod, customTopic, customLevel]
   );
 
   // Per-topic stats for chosen modules
@@ -1177,6 +1184,17 @@ export const EsatPracticeSuite: React.FC<EsatPracticeSuiteProps> = ({
                       {inProgress ? `Resume Run (${saved.history.length}/27)` : 'Start 27-Q Adaptive Run'}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomMod(k);
+                        setCustomTopic('All');
+                        setSubView('custom');
+                      }}
+                      className="self-start text-xs text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      Practise by level
+                    </button>
                   </div>
                 );
               })}
@@ -1424,6 +1442,27 @@ export const EsatPracticeSuite: React.FC<EsatPracticeSuiteProps> = ({
               </select>
             </label>
 
+            <fieldset className="min-w-0 space-y-1.5 text-xs sm:col-span-2">
+              <legend className="text-zinc-400">Difficulty</legend>
+              <div className="flex gap-1.5">
+                {[0, 1, 2, 3, 4, 5].map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={customLevel === level}
+                    onClick={() => setCustomLevel(level)}
+                    className={`h-8 min-w-8 rounded-lg border px-2 font-medium cursor-pointer ${
+                      customLevel === level
+                        ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
+                        : 'border-white/12 text-zinc-300 hover:border-white/30 hover:text-white'
+                    }`}
+                  >
+                    {level || 'All'}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
             <label className="space-y-1.5 text-xs">
               <span className="text-zinc-400">Number of Questions (max {customMatchingPool.length})</span>
               <select
@@ -1468,7 +1507,7 @@ export const EsatPracticeSuite: React.FC<EsatPracticeSuiteProps> = ({
                 const count = Math.min(customCount, customMatchingPool.length);
                 const picked = seededShuffle(customMatchingPool, String(Date.now())).slice(0, count);
                 startSession({
-                  title: `Custom ${ESAT_MODULES_META.find((m) => m.key === customMod)?.short}${customTopic !== 'All' ? ` (${customTopic})` : ''}`,
+                  title: `Custom ${ESAT_MODULES_META.find((m) => m.key === customMod)?.short}${customTopic !== 'All' ? ` (${customTopic})` : ''}${customLevel ? ` · Level ${customLevel}` : ''}`,
                   subtitle: `${count} Qs`,
                   questions: picked,
                   timed: customTimed,
